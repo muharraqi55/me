@@ -1454,6 +1454,19 @@ body.hide-sensitive table.invest-table td.col-amount{ display:none !important; }
   <div class="grid">
 
     <div class="card cyan hideable" id="pyramidCard">
+<style>
+#capitalLink{display:grid;gap:9px;margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid #8198aa44;text-align:start;font-size:14px}
+#capitalLink [hidden]{display:none!important}
+#capitalLink input,#capitalLink button{font:inherit;padding:10px;border-radius:10px;width:100%;min-width:0;box-sizing:border-box;border:1px solid #8096aa66}
+#capitalLink input{background:#101d2d;color:white;margin:4px 0}
+#capitalLink button{cursor:pointer;background:#65e1c4;color:#082f35;font-weight:bold}
+#linkState{overflow-wrap:anywhere}
+</style>
+<div id="capitalLink"><strong data-i18n="capTitle">إدارة رأس المال · قراءة فقط</strong>
+<form id="linkForm"><input id="linkMail" type="email" required dir="ltr" autocomplete="username" placeholder="Email" aria-label="البريد الإلكتروني">
+<input id="linkPass" type="password" required dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور">
+<button type="submit" disabled id="linkSubmit" data-i18n="capEnter">ربط حساب إدارة رأس المال</button></form>
+<span id="linkState" role="status">…</span><button id="linkExit" hidden data-i18n="capExit">تسجيل الخروج</button></div>
       <div class="label" data-i18n="cardPyramid">لو لم تستثمر كان لديك</div>
       <div class="value cyan" id="pyramidTotal">—</div>
       <div class="pyramid-sub">
@@ -1634,7 +1647,7 @@ body.hide-sensitive table.invest-table td.col-amount{ display:none !important; }
   <div class="footer">
     <span data-i18n="footerText">نسألكم الدعاء بظهر الغيب 🤲 — جميع البيانات محفوظة محلياً في متصفحك</span>
     <br>
-    <a href="index.html" class="back-link" data-i18n="footerBack">← العودة للصفحة الرئيسية</a>
+    <a href="" onclick="event.preventDefault(); backToMain()" class="back-link" data-i18n="footerBack">← العودة للصفحة الرئيسية</a>
   </div>
 </div>
 
@@ -1648,10 +1661,10 @@ const TABLE_KEY = 'muharraqi_portfolio_table_v1';
 const LS_KEY_SETTINGS = 'muharraqi_summary_settings_v1';
 const MY_PROXY_URL = 'https://crypto-proxy.qwqwqwzx5.workers.dev';
 
-const FINNHUB_API_KEY = 'db5rvuhr01qmd5lf9cl0db5rvuhr01qmd5lf9clg';
-const TWELVE_DATA_API_KEY = 'a0c201956c7540ceb8b1df362830b1c7';
-const EODHD_API_KEY = '6ad7b1c99d8a22.75564773';
-const INSIGHTSENTRY_API_KEY = 'eyJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InF3cXdxd3p4NUBnbWFpbC5jb20iLCJjcmVhdGVkX2F0IjoxNzkyNTcwMDc2ODI4fQ.wSxnmAGTNb-GEcQM3g1ZJtS-i7CChA7lenyNzRX3Duw';
+
+
+
+
 const INSIGHTSENTRY_BASE = 'https://api.insightsentry.com';
 
 const BHD_TO_USD = 1 / 0.377;
@@ -1687,6 +1700,7 @@ const T = {
     cardDiff: '🔻 الفرق (إجمالي المستثمر − القيمة الحالية)',
     hintAuto: 'تلقائي من المحفظة:', hintManual: 'إضافاتك (الجدول):',
     hintIncludesStocks: 'يشمل العملات الرقمية والأسهم',
+    capTitle:'إدارة رأس المال · قراءة فقط',capEnter:'ربط حساب إدارة رأس المال',capExit:'تسجيل الخروج',
     cardPyramid: 'لو لم تستثمر كان لديك',
     pyramidSavings: 'المجموع الكلي للادخار في البنك (بعد خصم السحوبات)',
     pyramidInvestment: 'الاستثمار',
@@ -1702,7 +1716,7 @@ const T = {
     tipLoad: 'استرجاع المعلومات', tipDelete: 'مسح جميع البيانات',
     tipHide: 'إخفاء / إظهار البيانات الحساسة',
     statusOk: 'تم التحديث — عدد العملات:',
-    statusNoData: '⚠️ لا توجد بيانات محفظة. الصفحة ستعمل بالجدول اليدوي فقط.',
+    statusNoData: '⚠️ لا توجد بيانات محفظة. جدول المحفظة محلي، وربط إدارة رأس المال مستقل عنه.',
     statusNoCoins: '⚠️ لا توجد عملات مضافة.',
     loadingMsg: 'جاري قراءة البيانات وجلب الأسعار...',
     at: 'آخر تحديث:', confirmDelete: 'هل تريد حذف هذا الصف؟',
@@ -1772,6 +1786,7 @@ const T = {
     cardDiff: '🔻 Difference (Total Invested − Current Value)',
     hintAuto: 'Auto from portfolio:', hintManual: 'Your additions (table):',
     hintIncludesStocks: 'Includes crypto and stocks',
+    capTitle:'Capital Manager · Read only',capEnter:'Connect Capital Manager',capExit:'Sign out',
     cardPyramid: 'If you hadn\'t invested, you would have',
     pyramidSavings: 'Total Bank Savings (after withdrawals)',
     pyramidInvestment: 'Investment',
@@ -1787,7 +1802,7 @@ const T = {
     tipLoad: 'Load data', tipDelete: 'Delete all data',
     tipHide: 'Hide / Show sensitive data',
     statusOk: 'Updated — Coins:',
-    statusNoData: '⚠️ No portfolio data. Page will use manual table only.',
+    statusNoData: '⚠️ No portfolio data. Local portfolio data is separate from Capital Manager.',
     statusNoCoins: '⚠️ No coins added.',
     loadingMsg: 'Reading data & fetching prices...',
     at: 'Last update:', confirmDelete: 'Delete this row?',
@@ -1892,7 +1907,7 @@ function getCachedPrices(parsed) {
 }
 function isCoinEntry(obj) {
   if (!obj || typeof obj !== 'object') return false;
-  return obj.initialEntryPrice !== undefined || obj.initialAmountDollars !== undefined;
+  return ['initialEntryPrice','initialAmountDollars','initialSavedAmount','repurchases','initialSales'].some(k=>k in obj);
 }
 
 let portfolioInvestedAuto = 0;
@@ -1924,6 +1939,8 @@ function loadSettings(){
 
 function setLang(lang){
   currentLang = lang;
+  document.getElementById('linkPass').placeholder=lang==='ar'?'كلمة المرور':'Password';
+  window.refreshLinkLabel?.();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -1971,7 +1988,7 @@ function updateCurrencyFab(){
 
 function refreshAllCardValues(){
   const curEl = document.getElementById('totalCurrent');
-  if (curEl) curEl.textContent = fmtMoney(portfolioCurrentValue, 2);
+  if (curEl) curEl.textContent = portfolioCurrentValue===null?'—':fmtMoney(portfolioCurrentValue, 2);
 }
 
 function toggleTheme(){
@@ -2016,193 +2033,25 @@ function applyFontSize(){
   document.getElementById('fontVal').textContent = Math.round(fontScale * 100) + '%';
 }
 
-function findCapitalManagerData() {
-  const allKeys = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k) allKeys.push({ storage: localStorage, key: k });
-    }
-  } catch (e) {}
-  try {
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i);
-      if (k) allKeys.push({ storage: sessionStorage, key: k });
-    }
-  } catch (e) {}
-
-  for (const { storage, key } of allKeys) {
-    if (key === LS_KEY_DATA || key === TABLE_KEY || key === LS_KEY_SETTINGS) continue;
-    try {
-      const val = storage.getItem(key);
-      if (!val || val.length < 100) continue;
-      const parsed = JSON.parse(val);
-      if (
-        parsed &&
-        typeof parsed === 'object' &&
-        parsed.years &&
-        typeof parsed.years === 'object' &&
-        (parsed.pyramidTargets || parsed.pyramidWithdrawals)
-      ) {
-        return parsed;
-      }
-    } catch (e) {}
+let linkedTotals=null;
+function capitalTotals(data){
+ if(!data?.years || typeof data.years!=='object')throw Error('format');
+ const excluded='غير محسوب ذي الشهر';
+ const months=Object.values(data.years).flat();
+ function net(k){
+  let sum=0;
+  for(const m of months){
+   if(!m)continue;
+   if(m.savingMeta?.[k]?.bank!==excluded)sum+=Number(m[k])||0;
+   for(const e of m[k+'Extra']||[])if(e?.bank!==excluded)sum+=Number(e?.amount)||0;
   }
-  return null;
+  for(const w of data.pyramidWithdrawals?.[k]||[])sum-=Number(w?.amount)||0;
+  return sum;
+ }
+ const bankSavingsBHD=['emergencyFund','hajj','insuranceSaving','eidClothes','assembly','travelSaving','eidMoneySaving'].reduce((n,k)=>n+net(k),0);
+ const investmentBHD=net('investment');
+ return {bankSavingsBHD,investmentBHD,bankSavingsUSD:bankSavingsBHD*BHD_TO_USD,investmentUSD:investmentBHD*BHD_TO_USD,hasData:true};
 }
-
-/* ═══════════════════════════════════════════════════════════════
-   ✅ [الإصلاح النهائي v4 — 2026-11-15] calculatePyramidTotals
-   
-   المنطق:
-   1. تُلتقط "لقطة أساس" (baseline) مرة واحدة فقط عند أول تشغيل
-      تحتوي على: firstKey, lastKey, ونسخة كاملة من كل شهر
-   2. base = current[firstKey] + current[lastKey]
-   3. ثم لكل شهر آخر: delta = current - baseline → يُضاف
-   
-   النتائج:
-   - أول تشغيل (لا تعديلات): base = 4624 + 175 = 4,799 ✅
-   - تعديل 2026[10] بإضافة 100: base = 4,799 + 100 = 4,899 ✅
-   - تعديل 2023[1] بإضافة 50: base = 4,799 + 100 + 50 = 4,949 ✅
-   - تعديل 2026[11] من 175 إلى 200: base = 4624 + 200 = 4,824 ✅
-   - إضافة شهر جديد 2027[1]=100: base = 4799 + 100 = 4,899 ✅
-   ═══════════════════════════════════════════════════════════════ */
-function calculatePyramidTotals(data) {
-  const result = {
-    bankSavingsBHD: 0, investmentBHD: 0,
-    bankSavingsUSD: 0, investmentUSD: 0,
-    categories: {}, hasData: false
-  };
-  if (!data || !data.years) return result;
-
-  const bankCategories = ['emergencyFund','insuranceSaving','obligationsSaving','travelSaving','eidClothes','eidMoneySaving','hajj','assembly'];
-  const yearKeys = Object.keys(data.years).map(k=>parseInt(k,10)).filter(n=>!isNaN(n)).sort((a,b)=>a-b);
-
-  const snapshot = {};
-  const sortedKeys = [];
-  for (const year of yearKeys) {
-    const months = data.years[year];
-    if (!Array.isArray(months)) continue;
-    for (let idx = 0; idx < months.length; idx++) {
-      const m = months[idx];
-      if (!m) continue;
-      const key = year + '[' + (idx + 1) + ']';
-      snapshot[key] = { year, month: idx + 1, obj: m };
-      sortedKeys.push(key);
-    }
-  }
-
-  const getVals = (obj) => {
-    const vals = {};
-    for (const cat of bankCategories) {
-      let v = parseNum(obj[cat]);
-      if (Array.isArray(obj[cat + 'Extra'])) obj[cat + 'Extra'].forEach(e => { v += parseNum(e && e.amount); });
-      if (v > 0) vals[cat] = v;
-    }
-    return vals;
-  };
-  const getTotal = (obj) => {
-    const v = getVals(obj);
-    let t = 0; for (const k of Object.keys(v)) t += v[k];
-    return t;
-  };
-  const parseYM = (key) => {
-    const p = key.replace(']', '').split('[');
-    return { year: parseInt(p[0],10), month: parseInt(p[1],10) };
-  };
-  const isAfter = (key, refKey) => {
-    const a = parseYM(key), b = parseYM(refKey);
-    return a.year > b.year || (a.year === b.year && a.month > b.month);
-  };
-
-  // ═══════════════════════════════════════════════════════════════
-  // [الإصلاح v6] نُثبّت "أول شهر" و"آخر شهر أساس" مرة واحدة عند أول تشغيل
-  // ثم:
-  //   1. Base = current[firstKey] + current[lastKey]  ← الماضي (4799)
-  //   2. + أي شهر بعد lastKey له قيمة (مستقبلي)       ← 2026[12], 2027...
-  //   3. + أي شهر وسطي عُدّل بعد baseline
-  // ═══════════════════════════════════════════════════════════════
-  const BASE_KEY = 'muharraqi_pyramid_base_v6';
-  let base = null;
-  try { const s = localStorage.getItem(BASE_KEY); if (s) base = JSON.parse(s); } catch(e) {}
-
-  if (!base) {
-    let firstKey = null, lastKey = null;
-    for (const key of sortedKeys) {
-      if (getTotal(snapshot[key].obj) > 0) {
-        if (!firstKey) firstKey = key;
-        lastKey = key;
-      }
-    }
-    base = { firstKey, lastKey, timestamp: Date.now() };
-    try { localStorage.setItem(BASE_KEY, JSON.stringify(base)); } catch(e){}
-  }
-
-  const catTotals = {};
-  const addVals = (vals) => {
-    for (const cat of Object.keys(vals)) catTotals[cat] = (catTotals[cat] || 0) + vals[cat];
-  };
-
-  // 1. الشهر الأول (بالقيم الحالية)
-  if (base.firstKey && snapshot[base.firstKey]) addVals(getVals(snapshot[base.firstKey].obj));
-
-  // 2. الشهر الأخير المُسجّل كأساس (بالقيم الحالية)
-  if (base.lastKey && base.lastKey !== base.firstKey && snapshot[base.lastKey]) {
-    addVals(getVals(snapshot[base.lastKey].obj));
-  }
-
-  // 3. الأشهر المستقبلية (أي شهر بعد base.lastKey له قيمة)
-  if (base.lastKey) {
-    for (const key of sortedKeys) {
-      if (key === base.firstKey || key === base.lastKey) continue;
-      if (isAfter(key, base.lastKey)) {
-        const vals = getVals(snapshot[key].obj);
-        if (Object.keys(vals).length > 0) addVals(vals);
-      }
-    }
-  }
-
-  // 4. الأشهر الوسطى التي عُدّلت بعد baseline
-  if (base.timestamp) {
-    for (const key of sortedKeys) {
-      if (key === base.firstKey || key === base.lastKey) continue;
-      if (base.lastKey && isAfter(key, base.lastKey)) continue;
-      const m = snapshot[key].obj;
-      if (m.lastModified) {
-        const lmod = new Date(m.lastModified).getTime();
-        if (lmod > base.timestamp) addVals(getVals(m));
-      }
-    }
-  }
-
-  let bankTotal = 0;
-  for (const cat of bankCategories) {
-    if (catTotals[cat] !== undefined) { result.categories[cat] = catTotals[cat]; bankTotal += catTotals[cat]; }
-  }
-  result.bankSavingsBHD = Math.max(0, bankTotal);
-
-  let invBHD = 0;
-  for (const year of yearKeys) {
-    const months = data.years[year];
-    if (!Array.isArray(months)) continue;
-    for (const m of months) {
-      if (!m || typeof m !== 'object') continue;
-      invBHD += parseNum(m.investment);
-      if (Array.isArray(m.investmentExtra)) m.investmentExtra.forEach(e => { invBHD += parseNum(e && e.amount); });
-    }
-  }
-  if (data.pyramidWithdrawals && Array.isArray(data.pyramidWithdrawals.investment)) {
-    data.pyramidWithdrawals.investment.forEach(w => { invBHD -= parseNum(w && w.amount); });
-  }
-  result.investmentBHD = Math.max(0, invBHD);
-  result.categories.investment = result.investmentBHD;
-
-  result.bankSavingsUSD = result.bankSavingsBHD * BHD_TO_USD;
-  result.investmentUSD = result.investmentBHD * BHD_TO_USD;
-  result.hasData = true;
-  return result;
-}
-
 function updatePyramidCard() {
   const savingsEl = document.getElementById('pyramidSavingsVal');
   const investEl  = document.getElementById('pyramidInvestmentVal');
@@ -2211,8 +2060,12 @@ function updatePyramidCard() {
   const inHandEl  = document.getElementById('pyramidInHandVal');
   if (!savingsEl || !investEl || !totalEl) return;
 
-  const data = findCapitalManagerData();
-  const totals = calculatePyramidTotals(data);
+  const totals=linkedTotals;
+  if(!totals){
+    for(const node of [savingsEl,investEl,totalEl,inHandEl])if(node)node.textContent='—';
+    if(sourceEl)sourceEl.textContent='';
+    return;
+  }
 
   const savingsUSD = totals.bankSavingsUSD;
   const investmentUSD = totals.investmentUSD;
@@ -2220,7 +2073,7 @@ function updatePyramidCard() {
 
   savingsEl.textContent = fmtMoney(savingsUSD, 2);
 
-  if (Math.abs(investmentUSD) > 0.01) {
+  if (Math.abs(investmentUSD) >= 0.005) {
     investEl.textContent = fmtMoney(investmentUSD, 2);
     investEl.classList.remove('not-invested');
   } else {
@@ -2232,11 +2085,11 @@ function updatePyramidCard() {
 
   if (inHandEl) {
     const inHand = savingsUSD + (portfolioCurrentValue || 0);
-    inHandEl.textContent = '= ' + fmtMoney(inHand, 2);
+    inHandEl.textContent = portfolioCurrentValue===null?'—':'= ' + fmtMoney(inHand, 2);
   }
 
   if (sourceEl) {
-    if (data && totals.hasData) {
+    if (totals.hasData) {
       const bhdFmt = fmtWithCommas(totals.bankSavingsBHD, 3) + ' د.ب';
       const invBhdFmt = fmtWithCommas(totals.investmentBHD, 3) + ' د.ب';
       sourceEl.textContent = `BHD: ${bhdFmt} + ${invBhdFmt} (× ${BHD_TO_USD.toFixed(4)} = USD)`;
@@ -2783,6 +2636,11 @@ function updateAllTotals(){
   if(hintAuto) hintAuto.textContent = fmtMoney(portfolioInvestedAuto, 2);
   if(hintManual) hintManual.textContent = fmtMoney(manualTotal, 2);
 
+  if(portfolioInvestedAuto===null){hintAuto.textContent=invEl.textContent='—'}
+  if(portfolioCurrentValue===null){
+    for(const id of ['differenceValue','totalPnlPct'])document.getElementById(id).textContent='—';
+    updatePyramidCard();return;
+  }
   const rawDiff = totalPortfolioInvested - portfolioCurrentValue;
   const absDiff = Math.abs(rawDiff);
 
@@ -2863,80 +2721,13 @@ function detectAssetType(symbol, userChoice) {
     return 'stock';
 }
 
-async function fetchTwelveDataPrice(symbol) {
-    try {
-        const url = 'https://api.twelvedata.com/price?symbol=' + encodeURIComponent(symbol) + '&apikey=' + TWELVE_DATA_API_KEY;
-        const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(url);
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const response = await fetch(fetchUrl, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!response.ok) return null;
-        const data = await response.json();
-        if (data && data.price && !isNaN(parseFloat(data.price))) return { symbol: symbol, price: parseFloat(data.price), source: 'Twelve Data', error: null };
-        return null;
-    } catch (e) { console.warn('⚠️ Twelve Data failed for', symbol, e.message); return null; }
-}
+async function fetchTwelveDataPrice(symbol) { return null; }
 
-async function fetchFinnhubPrice(symbol) {
-    try {
-        const url = 'https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(symbol) + '&token=' + FINNHUB_API_KEY;
-        const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(url);
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const response = await fetch(fetchUrl, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!response.ok) return null;
-        const data = await response.json();
-        if (data && typeof data.c === 'number' && data.c > 0) return { symbol: symbol, price: data.c, source: 'Finnhub', error: null };
-        return null;
-    } catch (e) { console.warn('⚠️ Finnhub failed for', symbol, e.message); return null; }
-}
+async function fetchFinnhubPrice(symbol) { return null; }
 
-async function fetchBahrainBoursePrice(symbol) {
-    if (!symbol || !symbol.toUpperCase().endsWith('.BH')) return null;
-    const cleanSymbol = symbol.replace(/\.BH$/i, '').toUpperCase();
-    const fullSymbol = 'BAHRAIN:' + cleanSymbol;
-    try {
-        const response = await fetch(INSIGHTSENTRY_BASE + '/v3/symbols/quotes?symbols=' + encodeURIComponent(fullSymbol), {
-            method: 'GET',
-            headers: { 'Authorization': 'Bearer ' + INSIGHTSENTRY_API_KEY, 'Accept': 'application/json' }
-        });
-        if (!response.ok) return null;
-        const json = await response.json();
-        if (json.data && json.data.length > 0) {
-            const quote = json.data[0];
-            const priceBHD = parseFloat(quote.last_price) || parseFloat(quote.regular_close_price) || parseFloat(quote.prev_close_price);
-            if (priceBHD > 0 && !isNaN(priceBHD)) {
-                const priceUSD = priceBHD / 0.376;
-                return { symbol: symbol, price: priceUSD, priceOriginal: priceBHD, currency: 'BHD', source: 'InsightSentry', error: null };
-            }
-        }
-        return null;
-    } catch (e) {
-        console.error('❌ InsightSentry error:', e);
-        return null;
-    }
-}
+async function fetchBahrainBoursePrice(symbol) { return null; }
 
-async function fetchEODHDPrice(symbol) {
-    try {
-        const url = 'https://eodhd.com/api/real-time/' + encodeURIComponent(symbol) + '?api_token=' + EODHD_API_KEY + '&fmt=json';
-        const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(url);
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const response = await fetch(fetchUrl, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (!response.ok) return null;
-        const data = await response.json();
-        if (!data || (data.code && data.code === 'N/D')) return null;
-        const price = parseFloat(data.close || data.previousClose || data.price);
-        if (price > 0 && !isNaN(price)) {
-            return { symbol: symbol, price: price, source: 'EODHD', error: null };
-        }
-        return null;
-    } catch (e) { console.warn('⚠️ EODHD failed for', symbol, e.message); return null; }
-}
+async function fetchEODHDPrice(symbol) { return null; }
 
 async function fetchYahooPrice(symbol) {
     try {
@@ -3028,127 +2819,126 @@ async function fetchSinglePrice(symbol, assetType) {
     return { symbol, price: null };
 }
 
-function calcSummaryPrices(prices){
-  const saved = localStorage.getItem(LS_KEY_DATA);
-  if(!saved) return {invested:0,current:0,pnl:0,pnlPct:0,coins:0};
-  let parsed;
-  try{ parsed = JSON.parse(saved); }catch(e){ return {invested:0,current:0,pnl:0,pnlPct:0,coins:0}; }
-  const coins = getCoinsFromData(parsed);
-  const cachedPrices = getCachedPrices(parsed);
-  let totalInvested=0, totalCurrent=0, totalPnl=0, coinCount=0;
-
-  Object.keys(coins).forEach(symbol=>{
-    const d = coins[symbol];
-    if(!isCoinEntry(d)) return;
-
-    let marketPrice = prices[symbol];
-    if (!marketPrice || marketPrice <= 0) {
-      marketPrice = parseNum(cachedPrices[symbol]) || 0;
+const tradeFilterKey='muharraqi_summary_filter_v1',quoteKey='muharraqi_quotes_v22';
+let ticket=0;
+function tradeSummary(allCoinData,filter,currentMarketPrices){
+ const quoteMeta={},tr22=(a,b)=>a;
+function getBaseSymbolFromKey(key) {
+    if (!key) return '';
+    if (key.includes('__')) return key.split('__')[0];
+    return key;
+}
+function parseFormattedNumber(str) {
+    if (str === null || str === undefined) return 0;
+    const cleaned = String(str).replace(/,/g, '').trim();
+    if (cleaned === '' || cleaned === '-') return 0;
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? 0 : num;
+}
+function positive22(v) { const n=typeof v==='number'?v:parseFormattedNumber(v); return Number.isFinite(n)&&n>0?n:0; }
+function saleNet22(sale) { return Math.max(0, positive22(sale.qty)*positive22(sale.price)-positive22(sale.feeUsd)); }
+function lot22(symbol, data, rp=null) {
+    const entry=!rp, rec=rp||data;
+    const amount=positive22(entry?rec.initialSavedAmount:rec.savedAmount);
+    const sales=entry?(rec.initialSales||[]):(rec.sales||[]);
+    const saved=amount>0 || (entry && rec.isEntrySaved===true && positive22(rec.initialAmountDollars)>0) || sales.length>0;
+    const principal=saved?(amount||positive22(entry?rec.initialAmountDollars:rec.amount)):0;
+    const price=positive22(entry?(rec.initialSavedPrice??rec.initialEntryPrice):(rec.savedPrice??rec.price));
+    const buyFee=saved?positive22(entry?rec.initialBuyFeeUsd:rec.buyFeeUsd):0;
+    const qty=price>0?principal/price:0, totalCost=principal+buyFee;
+    const sold=sales.reduce((n,s)=>n+positive22(s.qty),0);
+    const remaining=Math.max(0,qty-sold);
+    const remainingCost=qty>0?totalCost*remaining/qty:0;
+    const proceeds=sales.reduce((n,s)=>n+saleNet22(s),0);
+    const realizedCost=qty>0?totalCost*Math.min(qty,sold)/qty:sales.reduce((n,s)=>n+positive22(s.investedAmount),0);
+    const realized=proceeds-realizedCost, sellFees=sales.reduce((n,s)=>n+positive22(s.feeUsd),0);
+    const market=positive22(currentMarketPrices[symbol])||null;
+    const missing=remaining>1e-10 && market===null;
+    const value=missing?null:remaining*(market||0);
+    const unrealized=missing?null:value-remainingCost;
+    return {saved,principal,price,qty,sold,remaining,totalCost,remainingCost,proceeds,realized,realizedCost,sellFees,buyFee,market,missing,value,unrealized,pnl:missing?null:realized+unrealized,pct:missing?null:totalCost>0?(realized+unrealized)/totalCost*100:0};
+}
+function totals22(rows) {
+    const t={invested:0,currentValue:0,pnlAmount:0,pnlPercent:0,cashFromSales:0,realized:0,realizedCost:0,fees:0,totalCost:0,missingCount:0,staleCount:0,knownValue:0,knownCost:0};
+    for(const row of rows){t.invested+=row.totalInvestedAmount;t.cashFromSales+=row.totalCashFromSales;t.realized+=row.realized;t.realizedCost+=row.realizedCost;t.fees+=row.fees;t.totalCost+=row.totalCost;if(row.missing)t.missingCount++;else{t.knownValue+=row.currentPortfolioValue;t.knownCost+=row.totalInvestedAmount;}if(row.stale)t.staleCount++;}
+    t.currentValue=t.missingCount?null:t.knownValue;
+    t.pnlAmount=t.missingCount?null:t.knownValue-t.invested;
+    t.pnlPercent=t.pnlAmount===null?null:t.invested>0?t.pnlAmount/t.invested*100:0;
+    t.combined=t.pnlAmount===null?null:t.realized+t.pnlAmount;
+    return t;
+}
+function calculateSummaryData(filter='all') {
+    const summaryRows=[];
+    for(const symbol of Object.keys(allCoinData)){
+        const data=allCoinData[symbol], lots=[lot22(symbol,data),...(data.repurchases||[]).map(rp=>lot22(symbol,data,rp))];
+        const sum=k=>lots.reduce((n,l)=>n+(l[k]||0),0);
+        const assetType=data.assetType||detectAssetType(getBaseSymbolFromKey(symbol),'auto');
+        if(filter!=='all'&&assetType!==filter)continue;
+        const totalCoinQty=sum('remaining'), totalInvestedAmount=sum('remainingCost'), missing=lots.some(l=>l.missing);
+        const marketPrice=positive22(currentMarketPrices[symbol])||null;
+        const currentPortfolioValue=missing?null:sum('value');
+        const pnlAmount=missing?null:currentPortfolioValue-totalInvestedAmount;
+        summaryRows.push({symbol,assetType,lots,totalCoinQty,totalInvestedAmount,averageEntryPrice:totalCoinQty>0?totalInvestedAmount/totalCoinQty:0,marketPrice,currentPortfolioValue,pnlAmount,pnlPercent:missing?null:totalInvestedAmount>0?pnlAmount/totalInvestedAmount*100:0,totalCashFromSales:sum('proceeds'),realized:sum('realized'),realizedCost:sum('realizedCost'),fees:sum('buyFee')+sum('sellFees'),totalCost:sum('totalCost'),missing,stale:totalCoinQty>1e-10&&marketPrice!==null&&(!quoteMeta[symbol]||quoteMeta[symbol].stale||Date.now()-(quoteMeta[symbol].time||0)>120000),error:missing?tr22('السعر غير متوفر','Price unavailable'):null});
     }
-
-    const initPrice = parseNum(d.initialEntryPrice);
-    const initAmt   = parseNum(d.initialAmountDollars);
-    const initQty   = initPrice>0 ? initAmt/initPrice : 0;
-    const initSales = d.initialSales || [];
-    const initSold  = initSales.reduce((s,x)=>s+parseNum(x.qty),0);
-    const initRemain= Math.max(0, initQty-initSold);
-
-    let coinQty = initRemain;
-    let coinInvested = initQty>0 ? initAmt*(initRemain/initQty) : 0;
-
-    (d.repurchases||[]).forEach(rp=>{
-      const rpAmt    = parseNum(rp.amount);
-      const rpPrice  = parseNum(rp.price);
-      if (rpAmt <= 0 || rpPrice <= 0) return;
-      const rpQty = rpAmt / rpPrice;
-      const sold  = (rp.sales||[]).reduce((s,x)=>s+parseNum(x.qty),0);
-      const remain= Math.max(0, rpQty - sold);
-      if(remain > 0){
-        coinQty += remain;
-        coinInvested += rpAmt * (remain / rpQty);
-      }
-    });
-
-    if(coinQty<=0.00000001) return;
-    coinCount++;
-    const currentVal = coinQty*marketPrice;
-    totalInvested += coinInvested;
-    totalCurrent  += currentVal;
-    totalPnl      += (currentVal - coinInvested);
-  });
-
-  const totalPnlPct = totalInvested>0 ? (totalPnl/totalInvested)*100 : 0;
-  return {invested:totalInvested, current:totalCurrent, pnl:totalPnl, pnlPct:totalPnlPct, coins:coinCount};
+    return {summaryRows,totals:totals22(summaryRows)};
+}
+ return calculateSummaryData(filter);
 }
 
-async function refresh(){
-  const status = document.getElementById('status');
-  status.className='status';
-  status.innerHTML = '<span class="spinner"></span> ' + tr('loadingMsg');
-
-  const saved = localStorage.getItem(LS_KEY_DATA);
-  if(!saved){
-    status.className='status err';
-    status.textContent= tr('statusNoData');
-    portfolioInvestedAuto = 0;
-    portfolioCurrentValue = 0;
-    refreshAllCardValues();
-    updateAllTotals();
-    return;
-  }
-
-  let parsed = {};
-  try { parsed = JSON.parse(saved) || {}; } catch(e) {}
-  const coins = getCoinsFromData(parsed);
-  const symbols = Object.keys(coins).filter(k => isCoinEntry(coins[k]));
-
-  if(symbols.length===0){
-    status.className='status err';
-    status.textContent= tr('statusNoCoins');
-    portfolioInvestedAuto = 0;
-    portfolioCurrentValue = 0;
-    refreshAllCardValues();
-    updateAllTotals();
-    return;
-  }
-
-  const prices = {};
-  const CONC = 3;
-  for(let i=0; i<symbols.length; i+=CONC){
-    const batch = symbols.slice(i, i+CONC);
-    const results = await Promise.allSettled(batch.map(s => fetchSinglePrice(s, coins[s].assetType)));
-    batch.forEach((s, idx) => {
-      if (results[idx].status === 'fulfilled' && results[idx].value.price) {
-        prices[s] = results[idx].value.price;
-      } else {
-        prices[s] = 0;
-      }
-    });
-    if (i + CONC < symbols.length) {
-      await new Promise(r => setTimeout(r, 200));
-    }
-  }
-
-  const cachedPrices = getCachedPrices(parsed);
-  for (const sym of symbols) {
-    if (!prices[sym] || prices[sym] <= 0) {
-      const cp = parseNum(cachedPrices[sym]);
-      if (cp > 0) prices[sym] = cp;
-    }
-  }
-
-  const r = calcSummaryPrices(prices);
-  portfolioInvestedAuto = r.invested;
-  portfolioCurrentValue = r.current;
-
-  refreshAllCardValues();
-  updateAllTotals();
-
+function readTrades(){
+ const raw=localStorage.getItem(LS_KEY_DATA);
+ if(!raw)return null;
+ const data=JSON.parse(raw);
+ if(!data?.coins)throw Error('Invalid data');
+ const f=localStorage.getItem(tradeFilterKey);
+ const filter=['crypto','stock'].includes(f)?f:'all';
+ const assets=Object.fromEntries(Object.entries(getCoinsFromData(data)).filter(([,d])=>isCoinEntry(d)));
+ const prices={...getCachedPrices(data)};
+ try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(quoteKey)||'{}')))if(v?.price>0)prices[k]=v.price}catch{}
+ return {assets,filter,prices};
+}
+function displayTrades(info){
+ const status=document.getElementById('status');
+ const ar=currentLang==='ar';
+ let rows=[];
+ try{
+  if(!info)throw Error();
+  const {summaryRows,totals}=tradeSummary(info.assets,info.filter,info.prices);
+  rows=summaryRows;
+  portfolioInvestedAuto=totals.invested;
+  portfolioCurrentValue=totals.currentValue;
+  const label={all:ar?'الكل':'All',stock:ar?'الأسهم':'Stocks',crypto:ar?'العملات الرقمية':'Crypto'}[info.filter];
   status.className='status ok';
-  status.textContent = `✅ ${tr('statusOk')} ${r.coins} — ${tr('at')} ${new Date().toLocaleTimeString(currentLang === 'ar' ? 'ar-EG' : 'en-US')}`;
+  status.textContent=(ar?'إجمالي المبلغ المستثمر · ':'Total invested · ')+label+' · '+rows.length+(totals.missingCount?(ar?' · أسعار ناقصة':' · Missing quotes'):'');
+ }catch{
+  portfolioInvestedAuto=null;portfolioCurrentValue=null;
+  status.className='status err';status.textContent=ar?'لم تُقرأ بيانات الصفقات. افتح الموقعين على النطاق نفسه وفي المتصفح نفسه.':'Open both sites on the same origin in the same browser.';
+ }
+ refreshAllCardValues();updateAllTotals();
+ return rows;
 }
+async function refresh(){
+ const id=++ticket;
+ let info;
+ try{info=readTrades()}catch{}
+ const rows=displayTrades(info);
+ if(!info)return;
+ const active=rows.filter(r=>r.totalCoinQty>1e-10);
+ for(let i=0;i<active.length;i+=3){
+  if(id!==ticket)return;
+  await Promise.allSettled(active.slice(i,i+3).map(async r=>{
+   const q=await fetchSinglePrice(r.symbol.split('__')[0],r.assetType);
+   if(q?.price>0)info.prices[r.symbol]=q.price;
+  }));
+ }
+ if(id===ticket&&active.length)displayTrades(info);
+}
+window.addEventListener('storage',e=>{
+ if(!e.key||[LS_KEY_DATA,tradeFilterKey,quoteKey].includes(e.key))refresh();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 
-function backToMain(){ location.href = 'index.html'; }
+function backToMain(){ window.location.reload(); }
 
 (function init(){
   loadSettings();
@@ -3401,5 +3191,51 @@ document.addEventListener('DOMContentLoaded', function(){
 
 </script>
 
-</body>
+<script type="module">
+const $=id=>document.getElementById('link'+id), form=$('Form'), submit=$('Submit');
+let label=['استخدم حسابك المفعّل. سيبقى حسابك متصلاً على هذا المتصفح حتى تسجّل الخروج.','Use your verified account. Stay signed in on this browser until you sign out.'];
+window.refreshLinkLabel=()=>$('State').textContent=label[currentLang==='ar'?0:1];
+function say(...v){label=v;refreshLinkLabel()}
+form.onsubmit=e=>e.preventDefault();
+try{
+ const [A,B,F]=await Promise.all(['app','auth','firestore'].map(k=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+k+'.js')));
+ const app=A.initializeApp({apiKey:"AIzaSyC2zM7E-xi887s_fJ-POVTOrwx6OsSIuw0",authDomain:"capital-manager-f2a6b.firebaseapp.com",projectId:"capital-manager-f2a6b",storageBucket:"capital-manager-f2a6b.firebasestorage.app",messagingSenderId:"268970134742",appId:"1:268970134742:web:6dd11aa55bc0fc7563cd77"},'portfolioReader');
+ const auth=B.initializeAuth(app,{persistence:B.browserLocalPersistence}),db=F.getFirestore(app);
+ let stop,session=0;
+ function clear(){linkedTotals=null;updatePyramidCard()}
+ function resetLink(){session++;stop?.();stop=null;clear();form.reset()}
+ $('Exit').onclick=async()=>{
+  $('Exit').disabled=true;resetLink();
+  try{await B.signOut(auth)}
+  catch{say('تعذر تسجيل الخروج. حاول مجددًا','Sign out failed. Try again')}
+  finally{$('Exit').disabled=false}
+ };
+ form.hidden=true;
+ B.onAuthStateChanged(auth,user=>{
+   resetLink();
+   form.hidden=!!user;$('Exit').hidden=!user;submit.disabled=!!user;
+   if(!user){say('سيبقى حسابك متصلاً على هذا المتصفح حتى تسجّل الخروج.','Stay signed in on this browser until you sign out.');return}
+   if(!user.emailVerified){say('فعّل بريدك ثم سجّل الدخول مجددًا','Verify your email and sign in again');return}
+   const id=session;
+   say('جارٍ الاتصال…','Connecting…');
+   stop=F.onSnapshot(F.doc(db,'users',user.uid,'capital','main'),{includeMetadataChanges:true},snap=>{
+    if(session!==id)return;
+    clear();
+    if(snap.metadata.fromCache){say('بانتظار الاتصال بالخادم','Waiting for server');return}
+    if(!snap.exists()){say('لا توجد بيانات محفوظة لهذا الحساب بعد','No saved data yet');return}
+    try{
+      linkedTotals=capitalTotals(JSON.parse(snap.data().payload));updatePyramidCard();
+      say('✓ متصل · تحديث تلقائي','✓ Connected · Live updates')
+    }catch{clear();say('تعذرت قراءة بيانات الحساب','Unable to read account data')}
+   },err=>{if(id===session){clear();say('تعذّر الاتصال · '+err.code,'Connection failed · '+err.code)}});
+ });
+ form.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled)return;
+  submit.disabled=true;say('جارٍ الاتصال…','Connecting…');
+  try{await B.signInWithEmailAndPassword(auth,$('Mail').value.trim(),$('Pass').value)}
+  catch(err){$('Pass').value='';submit.disabled=false;say('تعذر تسجيل الدخول · '+err.code,'Sign-in failed · '+err.code)}
+ };
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}catch{say('تعذّر تحميل Firebase. تحقق من الإنترنت وأعد التحميل.','Firebase unavailable. Check connection and reload.')}
+</script></body>
 </html>
