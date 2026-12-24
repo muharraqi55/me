@@ -1523,6 +1523,16 @@ html.locked body>*:not(#cmGate),#cmGate[hidden],#cmGate [hidden],#cmPanel [hidde
     <span data-i18n="loading">جاري تحميل البيانات...</span>
   </div>
 
+<style>
+#quotesBox{margin:12px auto;max-width:960px;padding:16px;border:1px solid #d49a3988;border-radius:14px;line-height:1.8}
+#quotesBox summary{cursor:pointer;font-weight:700}
+#quotesForm{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#quotesForm input,#quotesForm select{font:inherit;padding:9px;border:1px solid #68829c;border-radius:8px;background:#122238;color:white;max-width:100%;min-width:0}
+#quotesForm input{width:145px}
+body.hide-sensitive #quotesBox,#quotesBox[hidden],#quotesForm[hidden]{display:none!important}
+</style>
+<details id="quotesBox" hidden open><summary id="quotesTitle"></summary><p id="quotesHint"></p>
+<form id="quotesForm"><select id="quoteAsset" dir="ltr" aria-label="Asset"></select><input id="quoteInput" type="number" min="0" step="any" required dir="ltr" placeholder="USD / unit" aria-label="USD per unit"><button class="btn ghost" id="quoteApply"></button><button class="btn ghost" type="button" id="quoteClear"></button></form></details>
   <div class="toolbar">
     <button class="btn ghost" onclick="backToMain()" data-i18n="btnBack">↩️ الصفحة الرئيسية</button>
   </div>
@@ -2002,6 +2012,7 @@ function loadSettings(){
 
 function setLang(lang){
   currentLang = lang;
+  if(latestInfo)displayTrades(latestInfo);
   window.refreshLinkLabel?.();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -2031,6 +2042,7 @@ function setLang(lang){
 
 function toggleCurrency(){
   currentCurrency = currentCurrency === 'USD' ? 'BHD' : 'USD';
+  if(latestInfo)displayTrades(latestInfo);
   updateCurrencyFab();
   refreshAllCardValues();
   updateAllTotals();
@@ -2803,7 +2815,9 @@ async function fetchYahooPrice(symbol) {
         const data = await response.json();
         if (data && data.chart && data.chart.result && data.chart.result[0]) {
             const result = data.chart.result[0];
-            const price = result.meta && result.meta.regularMarketPrice;
+            const currency=result.meta?.currency;
+            if(!['USD','BHD'].includes(currency))return null;
+            const price = Number(result.meta.regularMarketPrice)/CURRENCIES[currency].rate;
             if (price && !isNaN(parseFloat(price))) return { symbol: symbol, price: parseFloat(price), source: 'Yahoo Finance', error: null };
         }
         return null;
@@ -2875,7 +2889,8 @@ async function fetchSinglePrice(symbol, assetType) {
         const result = await fetchStockPrice(symbol);
         if (result && result.price) return { symbol, price: result.price, source: result.source };
     } else {
-        const result = await fetchCryptoPriceDirect(symbol);
+        const pair=/USDT$|USDC$|BUSD$|FDUSD$|TUSD$/.test(symbol)?symbol:symbol+'USDT';
+        const result = await fetchCryptoPriceDirect(pair);
         if (result && result.price) return { symbol, price: result.price, source: result.source };
     }
     return { symbol, price: null };
@@ -2955,46 +2970,105 @@ function readTrades(){
  const f=window.portStore.getItem(tradeFilterKey);
  const filter=['crypto','stock'].includes(f)?f:'all';
  const assets=Object.fromEntries(Object.entries(getCoinsFromData(data)).filter(([,d])=>isCoinEntry(d)));
- const prices={...getCachedPrices(data)};
- try{for(const [k,v] of Object.entries(JSON.parse(window.portStore.getItem(quoteKey)||'{}')))if(v?.price>0)prices[k]=v.price}catch{}
- return {assets,filter,prices};
+ const prices=Object.create(null),oldQuotes=new Set();
+ const saved=JSON.parse(window.portStore.getItem(quoteKey)||'{}');
+ for(const k of Object.keys(assets)){
+  const q=saved[k];
+  if(q?.price>0&&Number.isFinite(+q.price)){
+   prices[k]=+q.price;
+   if(q.stale||!q.time||Date.now()-q.time>120000)oldQuotes.add(k);
+  }
+ }
+ return {assets,filter,prices,oldQuotes};
 }
+const manualQuotes=new Map(), recentQuotes=new Map();
+let latestInfo,loadingQuotes=false;
+const quoteEl=id=>document.getElementById(id);
+const quoteBaseName=k=>k.split('__')[0];
 function displayTrades(info){
- const status=document.getElementById('status');
- const ar=currentLang==='ar';
- let rows=[];
+ latestInfo=info;
+ const status=quoteEl('status'),ar=currentLang==='ar',box=quoteEl('quotesBox'),picker=quoteEl('quoteAsset');
+ let rows=[];box.hidden=true;
  try{
   if(!info)throw Error();
-  const {summaryRows,totals}=tradeSummary(info.assets,info.filter,info.prices);
+  const effective={},used=new Set(),old=new Set();
+  for(const k of Object.keys(info.assets)){
+   const base=quoteBaseName(k),prev=recentQuotes.get(base);
+   if(info.prices[k]>0){effective[k]=info.prices[k];if(info.oldQuotes?.has(k))old.add(base)}
+   else if(manualQuotes.has(base)){effective[k]=manualQuotes.get(base);used.add(base)}
+   else if(prev&&Date.now()-prev.at<3600000){effective[k]=prev.price;old.add(base)}
+  }
+  const {summaryRows,totals}=tradeSummary(info.assets,info.filter,effective);
   rows=summaryRows;
   portfolioInvestedAuto=totals.invested;
   portfolioCurrentValue=totals.currentValue;
   const label={all:ar?'الكل':'All',stock:ar?'الأسهم':'Stocks',crypto:ar?'العملات الرقمية':'Crypto'}[info.filter];
-  status.className='status ok';
-  status.textContent=(ar?'إجمالي المبلغ المستثمر · ':'Total invested · ')+label+' · '+rows.length+(totals.missingCount?(ar?' · أسعار ناقصة':' · Missing quotes'):'');
+  const missing=[...new Set(rows.filter(r=>r.missing).map(r=>quoteBaseName(r.symbol)))];
+  const open=new Set(rows.filter(r=>r.totalCoinQty>1e-10).map(r=>quoteBaseName(r.symbol)));
+  const manual=[...used].filter(x=>open.has(x)),saved=[...old].filter(x=>open.has(x));
+  const partial=missing.length>0;
+  const estimate=manual.length+saved.length>0;
+  status.className='status '+(partial||estimate?'err':'ok');
+  status.textContent=(ar?'من متابعة الصفقات · ':'Total invested · ')+label+' · '+rows.length+(loadingQuotes?(ar?' · جارٍ تحديث الأسعار':' · Updating prices'):'')+(partial?(ar?' · أسعار ناقصة: ':' · Missing prices: ')+missing.length:'')+(estimate?(ar?' · تقييم تقديري':' · Estimated valuation'):'');
+  box.hidden=!(partial||estimate);
+  const notes=[];
+  if(partial)notes.push((ar?'تنقص أسعار ':'Missing: ')+missing.join(', '));
+  if(manual.length)notes.push((ar?'أسعار يدوية: ':'Manual: ')+manual.join(', '));
+  if(saved.length)notes.push((ar?'آخر أسعار محفوظة: ':'Last known trade prices: ')+saved.join(', '));
+  quoteEl('quotesTitle').textContent=notes.join(' · ');
+  quoteEl('quotesHint').textContent=(partial?(ar?'قيمة الأصول المسعّرة فقط: ':'Priced positions only: ')+fmtMoney(totals.knownValue,2)+(ar?' — ننتظر اكتمال الأسعار لحساب الإجمالي والربح. ':' — Totals and returns require all prices. '):'')+(ar?'اضغط تحديث في متابعة الصفقات وانتظر المزامنة. يمكن إدخال سعر الوحدة الناقص بالدولار مؤقتًا.':'Optional USD unit price for this page only. Automatic prices take priority.');
+  const choices=[...new Set([...missing,...manual])];quoteEl('quotesForm').hidden=!choices.length;
+  const keep=picker.value;
+  if(JSON.stringify([...picker.options].map(o=>o.value))!==JSON.stringify(choices)){
+   picker.replaceChildren(...choices.map(k=>new Option(k,k)));
+   if(choices.includes(keep))picker.value=keep;else quoteEl('quoteInput').value='';
+  }
+  quoteEl('quoteApply').textContent=ar?'اعتماد السعر':'Use price';
+  quoteEl('quoteClear').textContent=ar?'مسح الأسعار اليدوية':'Clear manual prices';
+  quoteEl('quoteClear').disabled=!manualQuotes.size;
  }catch{
   portfolioInvestedAuto=null;portfolioCurrentValue=null;
-  status.className='status err';status.textContent=ar?'لا توجد صفقات محفوظة في هذا الحساب حتى الآن.':'No saved trades in this account yet.';
+  status.className='status err';status.textContent=ar?'لا توجد بيانات صفقات متاحة لهذا الحساب.':'No trade data available.';
  }
- refreshAllCardValues();updateAllTotals();
- return rows;
+ refreshAllCardValues();updateAllTotals();return rows;
 }
+quoteEl('quotesForm').onsubmit=e=>{
+ e.preventDefault();const k=quoteEl('quoteAsset').value,v=quoteEl('quoteInput').valueAsNumber;
+ if(!k||!Number.isFinite(v)||v<=0)return;
+ manualQuotes.set(k,v);quoteEl('quoteInput').value='';displayTrades(latestInfo);
+};
+quoteEl('quoteClear').onclick=()=>{manualQuotes.clear();displayTrades(latestInfo)};
 async function refresh(){
  const id=++ticket;
  let info;
  try{info=readTrades()}catch{}
+ if(!info){loadingQuotes=false;displayTrades(null);return}
+ loadingQuotes=true;
  const rows=displayTrades(info);
- if(!info)return;
- const active=rows.filter(r=>r.totalCoinQty>1e-10);
- for(let i=0;i<active.length;i+=3){
-  if(id!==ticket)return;
-  await Promise.allSettled(active.slice(i,i+3).map(async r=>{
-   const q=await fetchSinglePrice(r.symbol.split('__')[0],r.assetType);
-   if(q?.price>0)info.prices[r.symbol]=q.price;
-  }));
+ const groups=new Map();
+ for(const r of rows.filter(r=>r.missing)){
+  const k=quoteBaseName(r.symbol);if(!groups.has(k))groups.set(k,{type:r.assetType,keys:[]});
+  groups.get(k).keys.push(r.symbol);
  }
- if(id===ticket&&active.length)displayTrades(info);
+ const jobs=[...groups];
+ async function worker(){
+  while(id===ticket&&jobs.length){
+   const [k,g]=jobs.shift();
+   try{
+    const q=await fetchSinglePrice(k,g.type);
+    if(id!==ticket)return;
+    if(q?.price>0&&Number.isFinite(+q.price)){
+     recentQuotes.set(k,{price:+q.price,at:Date.now()});manualQuotes.delete(k);
+     for(const symbol of g.keys)info.prices[symbol]=+q.price;
+     displayTrades(info);
+    }
+   }catch{}
+  }
+ }
+ await Promise.all(Array.from({length:5},worker));
+ if(id===ticket){loadingQuotes=false;displayTrades(info)}
 }
+setInterval(()=>{if(!document.hidden&&latestInfo)refresh()},120000);
 window.addEventListener('storage',e=>{
  if(!e.key||[LS_KEY_DATA,tradeFilterKey,quoteKey].includes(e.key))refresh();
 });
@@ -3292,9 +3366,9 @@ el('Forgot').onclick=act(async()=>{await B.sendPasswordResetEmail(auth,email());
 el('Verify').onclick=act(async()=>{await B.sendEmailVerification(auth.currentUser);msg('راجع بريدك ثم اضغط تحديث · Verify then reload')});
 el('Password').onclick=async()=>{try{await B.sendPasswordResetEmail(auth,auth.currentUser.email);alert(tr('راجع بريدك','Check your email'))}catch(e){alert(e.code)}};
 let uid,ref,rev=0,ready=false,dirty=false,busy=false,blocked=false,timer,waiting=null,last=null,stops=[],down=false;
-const cacheKeys=['muharraqi_quotes_v22','muharraqi_portfolio_history','muharraqi_notifications'];
+const cacheKeys=['muharraqi_portfolio_history','muharraqi_notifications'];
 const localPrefs=['cryptoTrackerUniversal_v41_expanded_coins','sectionToggleStates','sectionColors','muharraqi_lang_v1','muharraqi_currency_v1','muharraqi_privacy_mode','cryptoTrackerUniversal_v41_theme','muharraqi_welcome_v22'];
-const keys={capital:[],trades:['cryptoTrackerUniversal_v41_data','cryptoTrackerUniversal_v41_cash','cryptoTrackerUniversal_v41_cash_history','cryptoTrackerUniversal_v41_sales_cash_history','cryptoTrackerUniversal_v41_estimate_prices','muharraqi_summary_filter_v1','muharraqi_profile_settings','muharraqi_pro_settings','muharraqi_price_alerts'],summary:['muharraqi_portfolio_table_v1','muharraqi_summary_settings_v1']};
+const keys={capital:[],trades:['cryptoTrackerUniversal_v41_data','cryptoTrackerUniversal_v41_cash','cryptoTrackerUniversal_v41_cash_history','cryptoTrackerUniversal_v41_sales_cash_history','cryptoTrackerUniversal_v41_estimate_prices','muharraqi_summary_filter_v1','muharraqi_profile_settings','muharraqi_pro_settings','muharraqi_price_alerts','muharraqi_quotes_v22'],summary:['muharraqi_portfolio_table_v1','muharraqi_summary_settings_v1']};
 const names={capital:'إدارة رأس المال',trades:'الصفقات',summary:'ملخص المحفظة'};
 const own=keys[site],mem=Object.create(null),source=Object.create(null);
 const pending=()=>dirty||busy||!!window.cmPending?.();
