@@ -1533,8 +1533,9 @@ body.hide-sensitive #quotesBox,#quotesBox[hidden],#quotesForm[hidden]{display:no
 </style>
 <details id="quotesBox" hidden open><summary id="quotesTitle"></summary><p id="quotesHint"></p>
 <form id="quotesForm"><select id="quoteAsset" dir="ltr" aria-label="Asset"></select><input id="quoteInput" type="number" min="0" step="any" required dir="ltr" placeholder="USD / unit" aria-label="USD per unit"><button class="btn ghost" id="quoteApply"></button><button class="btn ghost" type="button" id="quoteClear"></button></form></details>
+  <div id="manualReport" role="status" style="text-align:center;margin:12px;font-size:14px"></div>
   <div class="toolbar">
-    <button class="btn ghost" onclick="backToMain()" data-i18n="btnBack">↩️ الصفحة الرئيسية</button>
+    <button id="manualHome" class="btn ghost" onclick="backToMain()" data-i18n="btnBack">↩️ الصفحة الرئيسية</button><small dir="ltr" style="font:600 12px system-ui;opacity:.85;align-self:center">ME 3.1</small>
   </div>
 
   <div class="grid">
@@ -2031,8 +2032,7 @@ function setLang(lang){
   updateAllTotals();
   updateThemeIcon();
   updateCurrencyFab();
-  renderTradingViewWidgets();
-  fetchDXYPrice();
+
   if(document.getElementById('ytModal').classList.contains('active')){
     renderYouTubeList();
   }
@@ -2068,8 +2068,7 @@ function refreshAllCardValues(){
 function toggleTheme(){
   document.body.classList.toggle('light-mode');
   updateThemeIcon();
-  renderTradingViewWidgets();
-  fetchDXYPrice();
+
   saveSettings();
 }
 function updateThemeIcon(){
@@ -2240,32 +2239,7 @@ function openYouTubeSmart(videoId) {
   window.open(webUrl, '_blank');
 }
 
-async function handleRefreshClick(){
-  const fab = document.getElementById('fabRefresh');
-  if(!fab) return;
-  if(fab.dataset.loading === '1') return;
-  fab.dataset.loading = '1';
-
-  fab.style.transition = 'transform .8s ease';
-  fab.style.transform = 'rotate(360deg)';
-
-  try{
-    await refresh();
-    updatePyramidCard();
-    renderTradingViewWidgets();
-    fetchDXYPrice();
-    showToast(tr('refreshSuccess'), 'success');
-  }catch(e){
-    console.warn(e);
-    showToast(tr('refreshError'), 'error');
-  }
-
-  setTimeout(() => {
-    fab.style.transform = '';
-    fab.dataset.loading = '0';
-    setTimeout(() => { fab.style.transition = ''; }, 300);
-  }, 800);
-}
+function handleRefreshClick(){return backToMain()}
 
 const TV_WIDGETS = [
   { id: 'widget-btc',   symbol: 'BINANCE:BTCUSDT' },
@@ -2275,49 +2249,25 @@ const TV_WIDGETS = [
   { id: 'widget-usoil', symbol: 'TVC:USOIL' }
 ];
 
-let widgetRenderTimer = null;
-
-function renderTradingViewWidgets() {
-  const isLight = document.body.classList.contains('light-mode');
-  const theme = isLight ? 'light' : 'dark';
-  const locale = currentLang === 'ar' ? 'ar' : 'en';
-
-  if(widgetRenderTimer) clearTimeout(widgetRenderTimer);
-
-  TV_WIDGETS.forEach(w => {
-    const container = document.getElementById(w.id);
-    if(container) container.innerHTML = '';
-  });
-
-  TV_WIDGETS.forEach((w, index) => {
-    widgetRenderTimer = setTimeout(() => {
-      const container = document.getElementById(w.id);
-      if (!container) return;
-
-      container.innerHTML = '';
-
-      const innerDiv = document.createElement('div');
-      innerDiv.className = 'tradingview-widget-container__widget';
-      container.appendChild(innerDiv);
-
-      const script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
-      script.async = true;
-      script.innerHTML = JSON.stringify({
-        "symbol": w.symbol,
-        "width": "100%",
-        "height": 150,
-        "locale": locale,
-        "dateRange": "1D",
-        "colorTheme": theme,
-        "isTransparent": true
-      });
-      container.appendChild(script);
-    }, index * 250);
-  });
+async function renderTradingViewWidgets(){
+ const codes=['BTC-USD','DOGE-USD','XRP-USD'];
+ await Promise.allSettled(TV_WIDGETS.map(async(w,i)=>{
+  const node=document.getElementById(w.id);if(!node)return;
+  const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='color:inherit;display:grid;gap:6px;place-items:center;padding:8px;text-decoration:none';
+  a.href='https://www.tradingview.com/chart/?symbol='+encodeURIComponent(w.symbol);
+  const label=document.createElement('span');label.textContent='TradingView ↗';a.append(label);node.replaceChildren(a);
+  if(!codes[i]){label.textContent=(currentLang==='ar'?'عرض الرسم في ':'View chart on ')+'TradingView ↗';return}
+  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(codes[i])+'?range=1d&interval=5m';
+  const response=await fetch(MY_PROXY_URL+'?url='+encodeURIComponent(url),{cache:'no-store',signal:AbortSignal.timeout(8500)});
+  const d=(await response.json()).chart.result[0],vals=d.indicators.quote[0].close.filter(Number.isFinite);
+  if(vals.length<2)return;
+  const min=Math.min(...vals),delta=Math.max(...vals)-min||1;
+  label.textContent=codes[i]+' · '+Number(d.meta.regularMarketPrice||vals.at(-1)).toLocaleString('en-US',{maximumFractionDigits:6})+' USD ↗';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),line=document.createElementNS(svg.namespaceURI,'polyline');
+  svg.setAttribute('viewBox','0 0 280 85');svg.style.cssText='width:100%;height:85px';
+  line.setAttribute('points',vals.map((v,j)=>[2+276*j/(vals.length-1),80-75*(v-min)/delta].join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke',vals.at(-1)>=vals[0]?'#10b991':'#ff6666');line.setAttribute('stroke-width','2');svg.append(line);a.append(svg);
+ }));
 }
-
 async function fetchDXYPrice() {
   const dxyContainer = document.getElementById('dxy-custom-widget');
   if (!dxyContainer) return;
@@ -2326,7 +2276,7 @@ async function fetchDXYPrice() {
 
   try {
     const yahooUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/DX-Y.NYB?interval=1d&range=5d';
-    const proxyRes = await fetch(MY_PROXY_URL + '?url=' + encodeURIComponent(yahooUrl), { cache: 'no-cache' });
+    const proxyRes = await fetch(MY_PROXY_URL + '?url=' + encodeURIComponent(yahooUrl), { cache:'no-store',signal:AbortSignal.timeout(8500) });
     if (proxyRes.ok) {
       const yahooData = await proxyRes.json();
       const result = yahooData?.chart?.result?.[0];
@@ -2348,7 +2298,7 @@ async function fetchDXYPrice() {
 
   try {
     const ratesUrl = 'https://open.er-api.com/v6/latest/USD';
-    const ratesRes = await fetch(ratesUrl, { cache: 'no-cache' });
+    const ratesRes = await fetch(ratesUrl, { cache:'no-store',signal:AbortSignal.timeout(8500) });
     if (ratesRes.ok) {
       const ratesData = await ratesRes.json();
       if (ratesData.result === 'success' && ratesData.rates) {
@@ -2362,7 +2312,7 @@ async function fetchDXYPrice() {
           const pastDate = new Date();
           pastDate.setDate(pastDate.getDate() - 7);
           const pastDateStr = pastDate.toISOString().slice(0, 10);
-          const pastRes = await fetch('https://api.frankfurter.app/' + pastDateStr + '?from=USD', { cache: 'no-cache' });
+          const pastRes = await fetch('https://api.frankfurter.app/' + pastDateStr + '?from=USD', { cache:'no-store',signal:AbortSignal.timeout(8500) });
           if (pastRes.ok) {
             const pastData = await pastRes.json();
             if (pastData.rates && pastData.rates.EUR) {
@@ -2385,13 +2335,13 @@ async function fetchDXYPrice() {
   }
 
   try {
-    const todayRes = await fetch('https://api.frankfurter.app/latest?from=USD', { cache: 'no-cache' });
+    const todayRes = await fetch('https://api.frankfurter.app/latest?from=USD', { cache:'no-store',signal:AbortSignal.timeout(8500) });
     if (!todayRes.ok) throw new Error('Frankfurter today failed');
     const todayData = await todayRes.json();
     const pastDate = new Date();
     pastDate.setDate(pastDate.getDate() - 7);
     const pastDateStr = pastDate.toISOString().slice(0, 10);
-    const pastRes = await fetch('https://api.frankfurter.app/' + pastDateStr + '?from=USD', { cache: 'no-cache' });
+    const pastRes = await fetch('https://api.frankfurter.app/' + pastDateStr + '?from=USD', { cache:'no-store',signal:AbortSignal.timeout(8500) });
     if (!pastRes.ok) throw new Error('Frankfurter past failed');
     const pastData = await pastRes.json();
 
@@ -2558,7 +2508,7 @@ document.getElementById('loadFileInput').addEventListener('change', function(e){
       updateCurrencyFab();
       updateThemeIcon();
       renderTable();
-      refresh();
+      updateAllTotals();
       updatePyramidCard();
       showToast(tr('loadSuccess'), 'success');
     }catch(err){
@@ -2592,7 +2542,7 @@ function executeDeleteAll(){
   setLang(currentLang);
   updateCurrencyFab();
   updateThemeIcon();
-  refresh();
+  updateAllTotals();
   updatePyramidCard();
   closeDeleteWarning();
   showToast(tr('deletedSuccess'), 'success');
@@ -2806,18 +2756,19 @@ async function fetchEODHDPrice(symbol) { return null; }
 async function fetchYahooPrice(symbol) {
     try {
         const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol);
-        const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(url);
+        const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(url)+'&refresh='+Date.now();
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000);
-        const response = await fetch(fetchUrl, { signal: controller.signal });
+        const response = await fetch(fetchUrl, { cache:'no-store',signal: controller.signal });
         clearTimeout(timeoutId);
         if (!response.ok) return null;
         const data = await response.json();
         if (data && data.chart && data.chart.result && data.chart.result[0]) {
             const result = data.chart.result[0];
             const currency=result.meta?.currency;
-            if(!['USD','BHD'].includes(currency))return null;
-            const price = Number(result.meta.regularMarketPrice)/CURRENCIES[currency].rate;
+            const rate=({USD:1,BHD:0.376,SAR:3.75,AED:3.6725,KWD:0.307,QAR:3.64,OMR:0.3845,JOD:0.709,EGP:48.5})[currency];
+            if(!rate)return null;
+            const price = Number(result.meta.regularMarketPrice)/rate;
             if (price && !isNaN(parseFloat(price))) return { symbol: symbol, price: parseFloat(price), source: 'Yahoo Finance', error: null };
         }
         return null;
@@ -2855,7 +2806,7 @@ async function fetchCryptoPriceDirect(symbol) {
         try {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 5000);
-            const response = await fetch(domain + '/api/v3/ticker/price?symbol=' + encodeURIComponent(symbol), { signal: controller.signal });
+            const response = await fetch(domain + '/api/v3/ticker/price?symbol=' + encodeURIComponent(symbol), { cache:'no-store',signal: controller.signal });
             clearTimeout(timeoutId);
             if (response.ok) {
                 const data = await response.json();
@@ -2865,16 +2816,17 @@ async function fetchCryptoPriceDirect(symbol) {
     }
     const altExchanges = [
         { name: 'MEXC', url: 'https://api.mexc.com/api/v3/ticker/price?symbol=' + symbol, extract: (d) => d.price },
+        {name:'Gate.io',url:'https://api.gateio.ws/api/v4/spot/tickers?currency_pair='+symbol.replace('USDT','_USDT'),extract:d=>d?.[0]?.last},
         { name: 'OKX', url: 'https://www.okx.com/api/v5/market/ticker?instId=' + symbol.replace('USDT', '-USDT'), extract: (d) => d.data && d.data[0] ? d.data[0].last : null },
         { name: 'KuCoin', url: 'https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=' + symbol.replace('USDT', '-USDT'), extract: (d) => d.code === '200000' && d.data ? d.data.price : null },
         { name: 'Bybit', url: 'https://api.bybit.com/v5/market/tickers?category=spot&symbol=' + symbol, extract: (d) => d.result && d.result.list && d.result.list[0] ? d.result.list[0].lastPrice : null }
     ];
     for (const ex of altExchanges) {
         try {
-            const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(ex.url);
+            const fetchUrl = MY_PROXY_URL + '?url=' + encodeURIComponent(ex.url)+'&refresh='+Date.now();
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 8000);
-            const response = await fetch(fetchUrl, { signal: controller.signal });
+            const response = await fetch(fetchUrl, { cache:'no-store',signal: controller.signal });
             clearTimeout(timeoutId);
             if (response.ok) { const data = await response.json(); const price = ex.extract(data); if (price && !isNaN(parseFloat(price))) return { price: parseFloat(price), source: ex.name }; }
         } catch (e) {}
@@ -2889,7 +2841,7 @@ async function fetchSinglePrice(symbol, assetType) {
         const result = await fetchStockPrice(symbol);
         if (result && result.price) return { symbol, price: result.price, source: result.source };
     } else {
-        const pair=/USDT$|USDC$|BUSD$|FDUSD$|TUSD$/.test(symbol)?symbol:symbol+'USDT';
+        const pair=/(?:USDT|USDC|BUSD|FDUSD|TUSD)$/.test(symbol)?symbol:symbol+'USDT';
         const result = await fetchCryptoPriceDirect(pair);
         if (result && result.price) return { symbol, price: result.price, source: result.source };
     }
@@ -2970,16 +2922,16 @@ function readTrades(){
  const f=window.portStore.getItem(tradeFilterKey);
  const filter=['crypto','stock'].includes(f)?f:'all';
  const assets=Object.fromEntries(Object.entries(getCoinsFromData(data)).filter(([,d])=>isCoinEntry(d)));
- const prices=Object.create(null),oldQuotes=new Set();
+ const prices=Object.create(null),oldQuotes=new Set(),times=Object.create(null);
  const saved=JSON.parse(window.portStore.getItem(quoteKey)||'{}');
  for(const k of Object.keys(assets)){
   const q=saved[k];
   if(q?.price>0&&Number.isFinite(+q.price)){
-   prices[k]=+q.price;
+   prices[k]=+q.price;times[k]=Number(q.time)||0;
    if(q.stale||!q.time||Date.now()-q.time>120000)oldQuotes.add(k);
   }
  }
- return {assets,filter,prices,oldQuotes};
+ return {assets,filter,prices,oldQuotes,times};
 }
 const manualQuotes=new Map(), recentQuotes=new Map();
 let latestInfo,loadingQuotes=false;
@@ -3014,9 +2966,9 @@ function displayTrades(info){
   const notes=[];
   if(partial)notes.push((ar?'تنقص أسعار ':'Missing: ')+missing.join(', '));
   if(manual.length)notes.push((ar?'أسعار يدوية: ':'Manual: ')+manual.join(', '));
-  if(saved.length)notes.push((ar?'آخر أسعار محفوظة: ':'Last known trade prices: ')+saved.join(', '));
+  if(saved.length)notes.push((ar?'أسعار محفوظة: ':'Last known trade prices: ')+saved.join(', '));
   quoteEl('quotesTitle').textContent=notes.join(' · ');
-  quoteEl('quotesHint').textContent=(partial?(ar?'قيمة الأصول المسعّرة فقط: ':'Priced positions only: ')+fmtMoney(totals.knownValue,2)+(ar?' — ننتظر اكتمال الأسعار لحساب الإجمالي والربح. ':' — Totals and returns require all prices. '):'')+(ar?'اضغط تحديث في متابعة الصفقات وانتظر المزامنة. يمكن إدخال سعر الوحدة الناقص بالدولار مؤقتًا.':'Optional USD unit price for this page only. Automatic prices take priority.');
+  quoteEl('quotesHint').textContent=(partial?(ar?'قيمة الأصول المسعّرة فقط: ':'Priced positions only: ')+fmtMoney(totals.knownValue,2)+(ar?' — ننتظر اكتمال الأسعار لحساب الإجمالي والربح. ':' — Totals and returns require all prices. '):'')+(ar?'اضغط الصفحة الرئيسية لإعادة طلب الأسعار. يمكن إدخال سعر الوحدة الناقص بالدولار مؤقتًا.':'Optional USD unit price for this page only. Automatic prices take priority.');
   const choices=[...new Set([...missing,...manual])];quoteEl('quotesForm').hidden=!choices.length;
   const keep=picker.value;
   if(JSON.stringify([...picker.options].map(o=>o.value))!==JSON.stringify(choices)){
@@ -3038,44 +2990,54 @@ quoteEl('quotesForm').onsubmit=e=>{
  manualQuotes.set(k,v);quoteEl('quoteInput').value='';displayTrades(latestInfo);
 };
 quoteEl('quoteClear').onclick=()=>{manualQuotes.clear();displayTrades(latestInfo)};
-async function refresh(){
- const id=++ticket;
- let info;
- try{info=readTrades()}catch{}
- if(!info){loadingQuotes=false;displayTrades(null);return}
- loadingQuotes=true;
- const rows=displayTrades(info);
- const groups=new Map();
- for(const r of rows.filter(r=>r.missing)){
-  const k=quoteBaseName(r.symbol);if(!groups.has(k))groups.set(k,{type:r.assetType,keys:[]});
-  groups.get(k).keys.push(r.symbol);
- }
- const jobs=[...groups];
- async function worker(){
-  while(id===ticket&&jobs.length){
-   const [k,g]=jobs.shift();
-   try{
-    const q=await fetchSinglePrice(k,g.type);
-    if(id!==ticket)return;
-    if(q?.price>0&&Number.isFinite(+q.price)){
-     recentQuotes.set(k,{price:+q.price,at:Date.now()});manualQuotes.delete(k);
-     for(const symbol of g.keys)info.prices[symbol]=+q.price;
-     displayTrades(info);
-    }
-   }catch{}
+let refreshing=false;
+async function backToMain(){
+ if(refreshing)return;
+ refreshing=true;
+ const ar=currentLang==='ar',report=quoteEl('manualReport'),btn=quoteEl('manualHome');
+ btn.disabled=true;btn.style.opacity='.6';
+ report.textContent=ar?'جارٍ قراءة رأس المال والصفقات…':'Reading both accounts…';
+ try{
+  await window.readLatest();
+  renderTradingViewWidgets();fetchDXYPrice().catch(()=>{});
+  const info=readTrades();
+  if(!info){displayTrades(null);report.textContent=ar?'تمت قراءة الحساب، لا توجد صفقات.':'No trades found.';return}
+  const rows=tradeSummary(info.assets,info.filter,info.prices).summaryRows;
+  const groups=new Map();
+  for(const r of rows.filter(r=>r.totalCoinQty>1e-10)){
+   const k=quoteBaseName(r.symbol),id=r.assetType+':'+k;
+   if(!groups.has(id))groups.set(id,{k,type:r.assetType,keys:[]});
+   groups.get(id).keys.push(r.symbol);
   }
- }
- await Promise.all(Array.from({length:5},worker));
- if(id===ticket){loadingQuotes=false;displayTrades(info)}
+  for(const g of groups.values())for(const k of g.keys)if(info.prices[k]>0)info.oldQuotes.add(k);
+  loadingQuotes=true;displayTrades(info);
+  const jobs=[...groups.values()],n=jobs.length;
+  let done=0,ok=0;
+  function progress(){report.textContent=(ar?'جارٍ طلب الأسعار ':'Requesting quotes ')+done+' / '+n}
+  progress();
+  async function worker(){
+   while(jobs.length){
+    const {k,type,keys}=jobs.shift();
+    let q;
+    try{q=await fetchSinglePrice(k,type)}catch{}
+    if(q?.price>0&&Number.isFinite(+q.price)){
+     ok++;recentQuotes.set(k,{price:+q.price,at:Date.now()});manualQuotes.delete(k);
+     for(const key of keys){info.prices[key]=+q.price;info.oldQuotes.delete(key)}
+    }else for(const key of keys){
+     const prior=recentQuotes.get(k);
+     if(prior&&prior.at>(info.times?.[key]||0)&&Date.now()-prior.at<3600000)info.prices[key]=prior.price;
+     if(info.prices[key]>0)info.oldQuotes.add(key)
+    }
+    done++;progress();if(done%4===0&&done<n)displayTrades(info)
+   }
+  }
+  await Promise.all(Array.from({length:5},worker));
+  loadingQuotes=false;displayTrades(info);
+  report.textContent=(ar?'آخر فحص ':'Last check ')+new Date().toLocaleTimeString(ar?'ar-BH':'en-US')+(ar?' · أسعار مستلمة ':' · Quotes received ')+ok+' / '+n+(n>ok?(ar?' · راجع الأسعار السابقة أو الناقصة':' · Check previous or missing prices'):'');
+ }catch(e){
+  report.textContent=(ar?'لم يكتمل التحديث. تحقق من الاتصال والحفظ ثم أعد المحاولة. ':'Refresh incomplete. Check connection and saved changes. ')+(e.code||e.message);
+ }finally{loadingQuotes=false;refreshing=false;btn.disabled=false;btn.style.opacity=''}
 }
-setInterval(()=>{if(!document.hidden&&latestInfo)refresh()},120000);
-window.addEventListener('storage',e=>{
- if(!e.key||[LS_KEY_DATA,tradeFilterKey,quoteKey].includes(e.key))refresh();
-});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-
-function backToMain(){ window.cmReload(); }
-
 (function init(){
   loadSettings();
   applyFontSize();
@@ -3091,7 +3053,6 @@ function backToMain(){ window.cmReload(); }
 
   updatePyramidCard();
 
-  refresh();
 })();
 
 /* ═══════════════════════════════════════════════════════════════
@@ -3311,10 +3272,12 @@ window.portStart=function(){
 };
 
 window.portRender=()=>{tableRows=[];loadSettings();loadTable();setLang(currentLang);applyFontSize();applyHideSensitive();updateCurrencyFab();updateThemeIcon();renderTable();updateAllTotals()};
-window.portSource=(k,raw,source)=>{
- if(k==='capital'){linkedTotals=raw?capitalTotals(JSON.parse(raw)):null;updatePyramidCard();return}
+window.setSources=(capital,trades,source)=>{
+ const totals=capital?capitalTotals(JSON.parse(capital)):null;
+ const next=JSON.parse(trades||'{}');
  for(const key of Object.keys(source))delete source[key];
- if(raw)Object.assign(source,JSON.parse(raw));refresh();
+ Object.assign(source,next);linkedTotals=totals;
+ updatePyramidCard()
 };
 </script>
 
@@ -3339,7 +3302,7 @@ try{
 const [A,B,F]=await Promise.all(['app','auth','firestore'].map(x=>import(base+'firebase-'+x+'.js')));
 const app=A.initializeApp({apiKey:"AIzaSyC2zM7E-xi887s_fJ-POVTOrwx6OsSIuw0",authDomain:"capital-manager-f2a6b.firebaseapp.com",projectId:"capital-manager-f2a6b",storageBucket:"capital-manager-f2a6b.firebasestorage.app",messagingSenderId:"268970134742",appId:"1:268970134742:web:6dd11aa55bc0fc7563cd77"},"portfolioReader");
 const auth=B.initializeAuth(app,{persistence:B.browserLocalPersistence}),db=F.getFirestore(app);
-window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&ready)window.backToMain()});
 const email=()=>el('Mail').value.trim(), pw=()=>el('Pass').value;
 const act=fn=>async e=>{e.preventDefault();try{await fn()}catch(err){msg(err.code+' — تحقق من البريد وكلمة المرور وإعدادات Firebase')}};
 let deleting=false,removed=false,signup=false;
@@ -3420,19 +3383,16 @@ function receive(){
  if(pending()||editing()){syncText();return}
  const d=waiting;waiting=null;apply(d.payload);rev=d.rev;syncText()
 }
-document.addEventListener('focusout',()=>setTimeout(receive,100));setInterval(receive,1200);
-function watch(k){
- stops.push(F.onSnapshot(path(k),{includeMetadataChanges:true},s=>{
-  if(!ready||deleting||s.metadata.hasPendingWrites||s.metadata.fromCache)return;
-  const d=s.data();
-  try{
-   if(k===site){
-    if(!d&&rev){ready=false;blocked=true;dirty=false;window.cmDiscard?.();document.documentElement.classList.add('locked');location.reload();return}
-    if(d&&d.rev>rev){waiting=d;receive()}
-   }else window.portSource(k,d?.payload??null,source);
-  }catch(e){console.error(e);down=true;syncText()}
- },e=>{down=true;if(k!==site)window.portSource(k,null,source);syncText()}))
-}
+window.readLatest=async()=>{
+ if(!ready||deleting||blocked)throw Error('Sync');
+ await flush();
+ if(pending())throw Error('Saving');
+ const [cap,tr,summary]=await Promise.all([path('capital'),path('trades'),ref].map(r=>F.getDocFromServer(r)));
+ if(!ready||auth.currentUser?.uid!==uid||pending()||deleting)throw Error('Sync');
+ const version=summary.data()?.rev??0;
+ if(version!==rev){apply(summary.data()?.payload??null);rev=version;el('Move').hidden=!!rev}
+ window.setSources(cap.data()?.payload??null,tr.data()?.payload??null,source)
+};
 el('Retry').onclick=()=>{
  panel.close();
  if(blocked||down){if(!pending()||confirm('ستفقد التعديلات غير المحفوظة. هل صدّرت نسخة وتريد تحميل السحابة؟')){dirty=false;window.cmDiscard?.();location.reload()}return}
@@ -3519,8 +3479,7 @@ B.onAuthStateChanged(auth,async u=>{
   else{window.portStart();last=payload();ready=true}
   document.documentElement.classList.remove('locked');el('Gate').hidden=true;
   el('Move').hidden=!!rev;
-  syncText();watch(site);
-  if(site==='summary'){watch('capital');watch('trades')}
+  syncText();window.backToMain()
  }catch(e){console.error(e);msg('تعذر فتح الحساب. تحقق من قواعد Firestore · '+(e.code||e.message))}
 });
 }catch(e){msg('تعذر الاتصال بـ Firebase · '+e.message);el('Reload').hidden=false}
