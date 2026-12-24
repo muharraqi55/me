@@ -1533,9 +1533,20 @@ body.hide-sensitive #quotesBox,#quotesBox[hidden],#quotesForm[hidden]{display:no
 </style>
 <details id="quotesBox" hidden open><summary id="quotesTitle"></summary><p id="quotesHint"></p>
 <form id="quotesForm"><select id="quoteAsset" dir="ltr" aria-label="Asset"></select><input id="quoteInput" type="number" min="0" step="any" required dir="ltr" placeholder="USD / unit" aria-label="USD per unit"><button class="btn ghost" id="quoteApply"></button><button class="btn ghost" type="button" id="quoteClear"></button></form></details>
+<details id="bhPanel" style="max-width:760px;margin:12px auto;padding:12px;border:1px solid #208f85;border-radius:14px;line-height:1.9">
+<summary style="cursor:pointer;font-weight:600" data-cm="بورصة البحرين · إعداد InsightSentry|Bahrain Bourse · InsightSentry settings"></summary>
+<p data-cm="أدخل كلمة مرور pop2.json لتحميل ملفك المشفّر من مستودع crypto، أو اختر نسخة محلية. يبقى المفتاح في جلسة هذا التبويب فقط.|Enter the pop2.json password to load your encrypted file from the crypto repository, or select a local copy. The key stays in this tab session."></p>
+<form id="bhForm" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<input type="file" id="bhFile" accept=".json,.txt" aria-label="pop2.json" style="max-width:100%">
+<input id="bhPass" type="password" required autocomplete="off" placeholder="pop2.json" aria-label="pop2.json password" style="background:#142332;color:white;border:1px solid #788898;padding:10px;border-radius:10px">
+<button class="btn ghost" id="bhGo" data-cm="تفعيل وتحديث|Enable and refresh"></button>
+<button class="btn ghost" type="button" id="bhForget" data-cm="نسيان المفتاح|Forget key"></button></form>
+<p id="bhMsg" role="status"></p></details>
+<div id="bhStatus" class="hideable" style="text-align:center" role="status"></div>
+<style>body.hide-sensitive #bhStatus{display:none}</style>
   <div id="manualReport" role="status" style="text-align:center;margin:12px;font-size:14px"></div>
   <div class="toolbar">
-    <button id="manualHome" class="btn ghost" onclick="backToMain()" data-i18n="btnBack">↩️ الصفحة الرئيسية</button><small dir="ltr" style="font:600 12px system-ui;opacity:.85;align-self:center">ME 3.1</small>
+    <button id="manualHome" class="btn ghost" onclick="backToMain()" data-i18n="btnBack">↩️ الصفحة الرئيسية</button><small dir="ltr" style="font:600 12px system-ui;opacity:.85;align-self:center">ME 3.2</small>
   </div>
 
   <div class="grid">
@@ -1741,7 +1752,7 @@ const MY_PROXY_URL = 'https://crypto-proxy.qwqwqwzx5.workers.dev';
 
 const INSIGHTSENTRY_BASE = 'https://api.insightsentry.com';
 
-const BHD_TO_USD = 1 / 0.377;
+const BHD_TO_USD = 1 / 0.376;
 
 const YT_VIDEOS = [
   { id: '7sH8kr2VtLU', titleAr: 'فيديو يوتيوب 1', titleEn: 'YouTube Video 1' },
@@ -1757,7 +1768,7 @@ let hideSensitive = false;
 
 const CURRENCIES = {
   USD:{symbol:'$',   rate:1,     decimals:2, nameAr:'دولار أمريكي', nameEn:'US Dollar'},
-  BHD:{symbol:'د.ب', rate:0.377, decimals:3, nameAr:'دينار بحريني', nameEn:'Bahraini Dinar'}
+  BHD:{symbol:'د.ب', rate:0.376, decimals:3, nameAr:'دينار بحريني', nameEn:'Bahraini Dinar'}
 };
 const curInfo = () => CURRENCIES[currentCurrency] || CURRENCIES.USD;
 
@@ -2749,7 +2760,57 @@ async function fetchTwelveDataPrice(symbol) { return null; }
 
 async function fetchFinnhubPrice(symbol) { return null; }
 
-async function fetchBahrainBoursePrice(symbol) { return null; }
+const bhId=id=>document.getElementById('bh'+id),bhText=(ar,en)=>currentLang==='ar'?ar:en;
+const bhKey=()=>window.portSession.getItem('decrypted_INSIGHT_KEY');
+const bhResults=new Map();
+function bhNote(symbol,note){
+ bhResults.set(symbol,symbol+' · '+note);
+ bhId('Status').textContent=[...bhResults.values()].join(' | ');
+}
+bhId('Forget').onclick=()=>{
+ window.portSession.removeItem('decrypted_INSIGHT_KEY');bhId('Form').reset();
+ bhId('Msg').textContent=bhText('تم مسح المفتاح من هذه الجلسة','Session key removed')
+};
+bhId('Form').onsubmit=async e=>{
+ e.preventDefault();if(refreshing||bhId('Go').disabled)return;
+ bhId('Go').disabled=true;
+ const pass=bhId('Pass').value,file=bhId('File').files[0],who=window.portSession;
+ bhId('Pass').value='';
+ try{
+  bhId('Msg').textContent=bhText('جارٍ فتح الملف…','Opening file…');
+  let raw;
+  if(file)raw=await file.text();
+  else{
+   const res=await fetch('https://raw.githubusercontent.com/muharraqi55/crypto/main/pop2.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   raw=await res.text()
+  }
+  const key=decryptText(raw.trim(),pass)?.INSIGHTSENTRY_API_KEY;
+  if(typeof key!=='string'||!key.trim())throw Error('INSIGHTSENTRY_API_KEY');
+  if(who!==window.portSession)return;
+  who.setItem('decrypted_INSIGHT_KEY',key.trim().replace(/^Bearer +/i,''));
+  bhId('Msg').textContent=bhText('تم تحميل المفتاح. راجع نتيجة طلب السعر أسفل الإعدادات.','Key loaded. See quote status below.');
+  await backToMain()
+ }catch(ex){bhId('Msg').textContent=bhText('تعذر فتح الملف. اختر pop2.json محليًا وتحقق من كلمة المرور ووجود مفتاح InsightSentry.','Check the local file, password and InsightSentry key.')}
+ finally{bhId('Go').disabled=false}
+};
+async function fetchBahrainBoursePrice(symbol){
+ const key=bhKey(),code='BAHRAIN:'+symbol.toUpperCase().replace(/\.BH$/,'');
+ if(!key){bhNote(symbol,bhText('افتح إعداد InsightSentry لتفعيل السعر','Open InsightSentry settings to enable pricing'));return null}
+ try{
+  const r=await fetch(INSIGHTSENTRY_BASE+'/v3/symbols/quotes?symbols='+encodeURIComponent(code),{headers:{Authorization:'Bearer '+key,Accept:'application/json'},cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});
+  if(!r.ok){bhNote(symbol, 'InsightSentry '+r.status+' · '+(r.status===429?bhText('بلغت حد الطلبات','Rate limited'):[401,403].includes(r.status)?bhText('تحقق من المفتاح وصلاحياته','Check key and permissions'):bhText('تعذّر الطلب','Request failed')));return null}
+  const q=(await r.json()).data?.[0];
+  for(const field of ['last_price','regular_close_price','prev_close_price']){
+   const value=Number(q?.[field]);
+   if(!(value>0&&Number.isFinite(value)))continue;
+   bhNote(symbol,'InsightSentry · '+value+' BHD · '+(field==='last_price'?bhText('آخر صفقة','Last trade'):field==='regular_close_price'?bhText('سعر الإغلاق','Close'):bhText('الإغلاق السابق','Previous close')));
+   return {symbol,price:value/0.376,source:'InsightSentry',stale:field!=='last_price'}
+  }
+  bhNote(symbol,bhText('لم يرسل InsightSentry سعرًا','No InsightSentry quote'))
+ }catch{bhNote(symbol,bhText('تعذّر الاتصال بـ InsightSentry','InsightSentry unavailable'))}
+ return null
+}
 
 async function fetchEODHDPrice(symbol) { return null; }
 
@@ -2780,7 +2841,9 @@ async function fetchStockPrice(symbol) {
     if (upper.endsWith('.BH')) {
         const bhbResult = await fetchBahrainBoursePrice(symbol);
         if (bhbResult && bhbResult.price) return bhbResult;
-        return await fetchYahooPrice(symbol);
+        const alt=await fetchYahooPrice(symbol);
+        if(alt?.price)bhNote(symbol,'Yahoo Finance · '+bhText('مصدر بديل','Alternate source'));
+        return alt;
     }
     const middleEastSuffixes = ['.SR', '.AE', '.QA', '.KW', '.OM', '.JO', '.SA'];
     const isMiddleEast = middleEastSuffixes.some(s => upper.endsWith(s));
@@ -2837,13 +2900,13 @@ async function fetchCryptoPriceDirect(symbol) {
 async function fetchSinglePrice(symbol, assetType) {
     if (!symbol) return { symbol, price: null };
     const type = assetType || detectAssetType(symbol, 'auto');
-    if (type === 'stock') {
+    if (type === 'stock'||/\.BH$/i.test(symbol)) {
         const result = await fetchStockPrice(symbol);
-        if (result && result.price) return { symbol, price: result.price, source: result.source };
+        if (result && result.price) return { symbol, price: result.price, source: result.source, stale:result.stale };
     } else {
         const pair=/(?:USDT|USDC|BUSD|FDUSD|TUSD)$/.test(symbol)?symbol:symbol+'USDT';
         const result = await fetchCryptoPriceDirect(pair);
-        if (result && result.price) return { symbol, price: result.price, source: result.source };
+        if (result && result.price) return { symbol, price: result.price, source: result.source, stale:result.stale };
     }
     return { symbol, price: null };
 }
@@ -2993,7 +3056,7 @@ quoteEl('quoteClear').onclick=()=>{manualQuotes.clear();displayTrades(latestInfo
 let refreshing=false;
 async function backToMain(){
  if(refreshing)return;
- refreshing=true;
+ refreshing=true;bhResults.clear();bhId('Status').textContent='';
  const ar=currentLang==='ar',report=quoteEl('manualReport'),btn=quoteEl('manualHome');
  btn.disabled=true;btn.style.opacity='.6';
  report.textContent=ar?'جارٍ قراءة رأس المال والصفقات…':'Reading both accounts…';
@@ -3022,7 +3085,7 @@ async function backToMain(){
     try{q=await fetchSinglePrice(k,type)}catch{}
     if(q?.price>0&&Number.isFinite(+q.price)){
      ok++;recentQuotes.set(k,{price:+q.price,at:Date.now()});manualQuotes.delete(k);
-     for(const key of keys){info.prices[key]=+q.price;info.oldQuotes.delete(key)}
+     for(const key of keys){info.prices[key]=+q.price;if(q.stale)info.oldQuotes.add(key);else info.oldQuotes.delete(key)}
     }else for(const key of keys){
      const prior=recentQuotes.get(k);
      if(prior&&prior.at>(info.times?.[key]||0)&&Date.now()-prior.at<3600000)info.prices[key]=prior.price;
