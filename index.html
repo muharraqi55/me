@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html class="locked" lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1255,7 +1255,83 @@ body.hide-sensitive table.invest-table td.col-amount{ display:none !important; }
 </style>
 
 </head>
-<body>
+<body><style>
+html.locked body>*:not(#cmGate),#cmGate[hidden],#cmGate [hidden],#cmPanel [hidden],#saveIndicator{display:none!important}
+#cmGate{position:fixed;inset:0;overflow:auto;z-index:2147483647;background:radial-gradient(ellipse at 80% 20%,#12443f,transparent 52%),#07141f;display:grid;padding:24px;color:#edf8f7;line-height:1.7}
+#cmWrap{margin:auto;width:min(900px,100%);display:grid;grid-template-columns:1fr 1fr;border:1px solid #ffffff21;border-radius:28px;background:#101f2d;box-shadow:0 30px 100px #0005;overflow:hidden;direction:rtl}
+#cmArt{position:relative;overflow:hidden;background:linear-gradient(145deg,#135950,#0c2933);padding:48px 36px;isolation:isolate}
+#cmArt svg{position:absolute;bottom:0;inset-inline-start:0;width:100%;z-index:-1}
+#cmArt strong{font:600 12px system-ui;letter-spacing:3px;color:#94f4d5}
+#cmArt h2{font-size:32px;margin:24px 0 8px;color:white}
+#cmArt p{color:#c3e3df;font-size:16px}
+#cmForm{padding:38px;align-self:center}
+#cmForm h2,#cmPanel h2{font-size:24px;color:inherit;margin:0 0 16px}
+#cmForm label{display:block;margin:14px 0;font-size:14px}
+#cmForm input,#cmPanel input{width:100%;background:#091824;color:white;border:1px solid #395060;border-radius:12px;padding:13px;margin-top:6px;font:16px system-ui;box-sizing:border-box}
+#cmForm input:focus,#cmPanel input:focus{outline:2px solid #61e1bf}
+#cmForm button,#cmPanel button,#cmAccount{cursor:pointer;font:inherit;border:none;border-radius:11px;padding:10px 14px;background:transparent;color:#75e5c6}
+#cmForm button:hover,#cmPanel button:hover{background:#ffffff12}
+#cmForm button[type=submit],#cmReload{background:#69e2bf!important;color:#062c2b!important;font-weight:bold;width:100%;padding:13px;margin:14px 0 8px}
+#cmForm button[type=submit]:hover{filter:brightness(1.08)}
+#cmForm #cmForgot{padding:0;font-size:13px}
+#cmJoin{display:block;margin:auto}
+#cmMsg,#cmErr{color:#ffcc96;font-size:14px;overflow-wrap:anywhere}
+#cmForm #cmLang{float:inline-end;font:13px system-ui;border:1px solid #395060;padding:6px 10px}
+#cmPanel{margin:auto;color:#edf8f7;background:#102332;border:1px solid #365261;border-radius:22px;padding:24px;width:min(380px,92vw);line-height:1.7;box-shadow:0 18px 72px #0007}
+#cmPanel::backdrop{background:#020d18aa;backdrop-filter:blur(4px)}
+#cmPanel button{display:block;width:100%;text-align:start;color:#e2f3fa}
+#cmPanel #cmClose{float:inline-end;width:auto;padding:3px 12px;font:22px system-ui}
+#cmUser{display:block;overflow-wrap:anywhere;color:#9bbac9;margin-bottom:16px}
+#cmPanel #cmErase,#cmPanel #cmConfirm{color:#ff9797;border-top:1px solid #ffffff18;margin-top:10px}
+#cmPanel #cmConfirm{background:#922f40;color:white;text-align:center}
+#cmAccount{display:flex;align-items:center;gap:8px;background:var(--panel2);color:var(--accent);border:1px solid var(--line);font-size:13px;padding:4px 10px;max-width:100%}
+#cmAvatar{display:grid;place-items:center;border-radius:50%;width:29px;height:29px;color:#052c28;background:#79dfc2;font:bold 15px system-ui;flex:none}
+#cmStatus{font-size:12px;overflow-wrap:anywhere}
+#cmBox{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+@media(max-width:720px){#cmGate{padding:14px}#cmWrap{grid-template-columns:1fr;max-width:430px}#cmArt{padding:20px 24px}#cmArt h2{font-size:23px;margin:4px 0}#cmArt p{display:none}#cmArt svg{width:40%;opacity:.45;left:0;right:auto}#cmForm{padding:24px}#cmBox{justify-content:space-between;width:100%}}
+@media print{#cmAccount,#cmPanel{display:none!important}}
+</style>
+<section id="cmGate"><div id="cmWrap">
+<div id="cmArt"><strong>CAPITAL MANAGER</strong><h2 data-cm="ملخص المحفظة|Portfolio"></h2><p data-cm="تابع دخلك ومصروفاتك ومدخراتك من أي جهاز.|Track income, spending and savings across devices."></p>
+<svg viewBox="0 0 440 270" aria-hidden="true"><defs><linearGradient id="mint" x2="0" y2="1"><stop stop-color="#6ef4cb" stop-opacity=".42"/><stop offset="1" stop-color="#6ef4cb" stop-opacity="0"/></linearGradient></defs>
+<g stroke="#b9ffe5" opacity=".1"><path d="M0 70H440M0 130H440M0 190H440M0 250H440M70 40V270M170 40V270M270 40V270M370 40V270"/></g>
+<path fill="url(#mint)" d="M0 210Q55 210 111 155T220 139T330 95L392 40V270H0Z"/>
+<path stroke="#74ebc4" stroke-width="4" fill="none" d="M0 210Q55 210 111 155T220 139T330 95L392 40"/><circle cx="392" cy="40" r="18" fill="#ffd88533"/><circle cx="392" cy="40" r="8" fill="#ffd885"/></svg></div>
+<form id="cmForm"><button type="button" id="cmLang" data-cm="EN|عربي"></button><h2 id="cmTitle" data-cm="تسجيل الدخول|Sign in"></h2>
+<div id="cmFields">
+<label><span data-cm="البريد الإلكتروني|Email"></span><input id="cmMail" dir="ltr" type="email" placeholder="name@example.com" autocomplete="username" required></label>
+<label><span data-cm="كلمة المرور|Password"></span><input id="cmPass" dir="ltr" type="password" placeholder="••••••••" autocomplete="current-password" required></label>
+<button type="button" id="cmForgot" data-cm="نسيت كلمة المرور؟|Forgot password?"></button>
+<button type="submit" id="cmEnter" data-cm="تسجيل الدخول|Sign in"></button>
+<button type="button" id="cmJoin" data-cm="إنشاء حساب جديد|Create an account"></button></div>
+<p id="cmMsg" role="status">…</p>
+<button type="button" id="cmVerify" hidden data-cm="إعادة إرسال رابط التحقق|Resend verification"></button>
+<button type="button" id="cmReload" hidden data-cm="تحديث|Reload"></button>
+<button type="button" id="cmExit" hidden data-cm="تسجيل الخروج|Sign out"></button>
+</form></div></section>
+<dialog id="cmPanel" aria-labelledby="cmHeading">
+<button id="cmClose" aria-label="Close">×</button><h2 id="cmHeading" data-cm="حسابي|My account"></h2><bdi id="cmUser"></bdi>
+<div id="cmMenu">
+<button id="cmRetry" data-cm="↻　مزامنة الآن|↻　Sync now"></button>
+<button id="cmPassword" data-cm="✉　إرسال رابط تغيير كلمة المرور|✉　Send password reset link"></button>
+<button id="cmOut" data-cm="↪　تسجيل الخروج|↪　Sign out"></button>
+<button id="cmMove" data-cm="نقل بيانات هذا المتصفح إلى حسابي|Import this browser’s old data"></button>
+<button id="cmOnly" data-cm="حذف بيانات هذا الموقع فقط|Erase this site’s data"></button>
+<button id="cmErase"  data-cm="حذف الحساب وبيانات المواقع الثلاثة|Delete account and all three sites"></button></div>
+<form id="cmDanger" hidden>
+<p id="cmWarning" data-cm="سيُحذف حسابك وبياناته المالية السحابية نهائيًا. صدّر نسخة أولًا إذا أردت الاحتفاظ بها. تبقى الملفات التي سبق تنزيلها على أجهزتك.|This permanently deletes your account and cloud data. Export a copy first. Downloaded files remain on your devices."></p>
+<label><span data-cm="أدخل كلمة المرور للتأكيد|Confirm your password"></span><input id="cmSecret" type="password" dir="ltr" autocomplete="current-password" required></label>
+<button id="cmConfirm" data-cm="تأكيد الحذف النهائي|Permanently delete"></button><button type="button" id="cmCancel" data-cm="إلغاء|Cancel"></button></form><p id="cmErr" role="alert"></p></dialog><style>
+#cmGate,#cmPanel,#cmStrip{font:15px/1.6 system-ui;box-sizing:border-box}
+#cmGate *,#cmPanel *{box-sizing:border-box}
+#cmStrip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:#102332;color:white;padding:6px}
+#cmStrip a{color:#d6ebe9;text-decoration:none;border-radius:8px;padding:5px 9px;font-size:13px}
+#cmStrip a[aria-current],#cmStrip a:hover{background:#22534f;color:#abffdb}
+#cmStrip #cmAccount{background:#142e3e;color:#8df6ce}
+#cmPanel #cmOnly{color:#ffbe88}
+#cmGate [hidden],#cmPanel [hidden],#saveIndicator{display:none!important}
+@media print{#cmStrip{display:none}}
+</style><div id="cmStrip"><button id="cmAccount" aria-haspopup="dialog"><span id="cmAvatar"></span><span data-cm="حسابي|Account"></span><span id="cmStatus" role="status"></span>⌄</button><a href="https://muharraqi55.github.io/Capital-Management/">إدارة رأس المال</a><a href="https://muharraqi55.github.io/crypto/">متابعة الصفقات</a><a aria-current="page" href="https://muharraqi55.github.io/me/index.html">ملخص المحفظة</a></div>
 
 <div class="topbar">
   <div class="brand">📊 <span data-i18n="brand">ملخص المحفظة</span></div>
@@ -1454,19 +1530,6 @@ body.hide-sensitive table.invest-table td.col-amount{ display:none !important; }
   <div class="grid">
 
     <div class="card cyan hideable" id="pyramidCard">
-<style>
-#capitalLink{display:grid;gap:9px;margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid #8198aa44;text-align:start;font-size:14px}
-#capitalLink [hidden]{display:none!important}
-#capitalLink input,#capitalLink button{font:inherit;padding:10px;border-radius:10px;width:100%;min-width:0;box-sizing:border-box;border:1px solid #8096aa66}
-#capitalLink input{background:#101d2d;color:white;margin:4px 0}
-#capitalLink button{cursor:pointer;background:#65e1c4;color:#082f35;font-weight:bold}
-#linkState{overflow-wrap:anywhere}
-</style>
-<div id="capitalLink"><strong data-i18n="capTitle">إدارة رأس المال · قراءة فقط</strong>
-<form id="linkForm"><input id="linkMail" type="email" required dir="ltr" autocomplete="username" placeholder="Email" aria-label="البريد الإلكتروني">
-<input id="linkPass" type="password" required dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" aria-label="كلمة المرور">
-<button type="submit" disabled id="linkSubmit" data-i18n="capEnter">ربط حساب إدارة رأس المال</button></form>
-<span id="linkState" role="status">…</span><button id="linkExit" hidden data-i18n="capExit">تسجيل الخروج</button></div>
       <div class="label" data-i18n="cardPyramid">لو لم تستثمر كان لديك</div>
       <div class="value cyan" id="pyramidTotal">—</div>
       <div class="pyramid-sub">
@@ -1651,7 +1714,7 @@ body.hide-sensitive table.invest-table td.col-amount{ display:none !important; }
   </div>
 </div>
 
-<script>
+<script id="cmProgram" type="text/plain">
 /* ═══════════════════════════════════════════════════════════════
    ملخص المحفظة — JavaScript
    ═══════════════════════════════════════════════════════════════ */
@@ -1716,7 +1779,7 @@ const T = {
     tipLoad: 'استرجاع المعلومات', tipDelete: 'مسح جميع البيانات',
     tipHide: 'إخفاء / إظهار البيانات الحساسة',
     statusOk: 'تم التحديث — عدد العملات:',
-    statusNoData: '⚠️ لا توجد بيانات محفظة. جدول المحفظة محلي، وربط إدارة رأس المال مستقل عنه.',
+    statusNoData: '⚠️ لا توجد بيانات محفظة. أضف الصفقات من موقع متابعة الصفقات.',
     statusNoCoins: '⚠️ لا توجد عملات مضافة.',
     loadingMsg: 'جاري قراءة البيانات وجلب الأسعار...',
     at: 'آخر تحديث:', confirmDelete: 'هل تريد حذف هذا الصف؟',
@@ -1915,7 +1978,7 @@ let portfolioCurrentValue = 0;
 
 function saveSettings(){
   try{
-    localStorage.setItem(LS_KEY_SETTINGS, JSON.stringify({
+    window.portStore.setItem(LS_KEY_SETTINGS, JSON.stringify({
       lang: currentLang, currency: currentCurrency,
       theme: document.body.classList.contains('light-mode') ? 'light' : 'dark',
       fontScale: fontScale,
@@ -1925,7 +1988,7 @@ function saveSettings(){
 }
 function loadSettings(){
   try{
-    const saved = localStorage.getItem(LS_KEY_SETTINGS);
+    const saved = window.portStore.getItem(LS_KEY_SETTINGS);
     if(saved){
       const s = JSON.parse(saved);
       currentLang = s.lang || 'ar';
@@ -1939,7 +2002,6 @@ function loadSettings(){
 
 function setLang(lang){
   currentLang = lang;
-  document.getElementById('linkPass').placeholder=lang==='ar'?'كلمة المرور':'Password';
   window.refreshLinkLabel?.();
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -2399,7 +2461,7 @@ function saveDataToFile(){
       savedAt: now.toISOString(),
       settings: { lang: currentLang, currency: currentCurrency, theme: themeName, fontScale: fontScale, hideSensitive: hideSensitive },
       table: tableRows,
-      portfolioData: localStorage.getItem(LS_KEY_DATA) || null
+      portfolioData: null
     };
     const jsonBlob = new Blob([JSON.stringify(jsonData, null, 2)], {type:'application/json;charset=utf-8'});
     downloadFile(jsonBlob, 'muharraqi_summary_' + ts + '.json');
@@ -2466,7 +2528,7 @@ document.getElementById('loadFileInput').addEventListener('change', function(e){
     try{
       const data = JSON.parse(ev.target.result);
       if(data.table){
-        localStorage.setItem(TABLE_KEY, JSON.stringify(data.table));
+        window.portStore.setItem(TABLE_KEY, JSON.stringify(data.table));
         tableRows = data.table;
       }
       if(data.settings){
@@ -2477,7 +2539,7 @@ document.getElementById('loadFileInput').addEventListener('change', function(e){
         if(data.settings.theme === 'light') document.body.classList.add('light-mode');
         else document.body.classList.remove('light-mode');
       }
-      if(data.portfolioData) localStorage.setItem(LS_KEY_DATA, data.portfolioData);
+      if(data.portfolioData)alert('استورد الصفقات في صفحة متابعة الصفقات. الملخص يستورد الجدول والإعدادات فقط.');
       setLang(currentLang);
       applyFontSize();
       applyHideSensitive();
@@ -2499,11 +2561,11 @@ document.getElementById('loadFileInput').addEventListener('change', function(e){
 function openDeleteWarning(){ document.getElementById('deleteWarningModal').classList.add('active'); }
 function closeDeleteWarning(){ document.getElementById('deleteWarningModal').classList.remove('active'); }
 function executeDeleteAll(){
-  localStorage.removeItem(TABLE_KEY);
-  localStorage.removeItem(LS_KEY_SETTINGS);
+  window.portStore.removeItem(TABLE_KEY);
+  window.portStore.removeItem(LS_KEY_SETTINGS);
   // ✅ [إصلاح] إزالة baseline أيضاً حتى يبدأ الحساب من جديد
-  try { localStorage.removeItem('muharraqi_pyramid_base_v4'); } catch(e) {}
-  try { localStorage.removeItem('muharraqi_pyramid_baseline_v2'); } catch(e) {}
+  try { window.portStore.removeItem('muharraqi_pyramid_base_v4'); } catch(e) {}
+  try { window.portStore.removeItem('muharraqi_pyramid_baseline_v2'); } catch(e) {}
   tableRows = [];
   currentLang = 'ar';
   currentCurrency = 'USD';
@@ -2559,7 +2621,7 @@ function showToast(msg, type){
 let tableRows = [];
 function loadTable(){
   try{
-    const saved = localStorage.getItem(TABLE_KEY);
+    const saved = window.portStore.getItem(TABLE_KEY);
     if(saved){
       const parsed = JSON.parse(saved);
       if(Array.isArray(parsed)) tableRows = parsed;
@@ -2569,7 +2631,7 @@ function loadTable(){
     tableRows.push({ id: Date.now(), name:'', amount:'', date: todayISO(), note:'' });
   }
 }
-function saveTable(){ try{ localStorage.setItem(TABLE_KEY, JSON.stringify(tableRows)); }catch(e){} }
+function saveTable(){ try{ window.portStore.setItem(TABLE_KEY, JSON.stringify(tableRows)); }catch(e){} }
 
 function renderTable(){
   const tbody = document.getElementById('tableBody2');
@@ -2886,15 +2948,15 @@ function calculateSummaryData(filter='all') {
 }
 
 function readTrades(){
- const raw=localStorage.getItem(LS_KEY_DATA);
+ const raw=window.portStore.getItem(LS_KEY_DATA);
  if(!raw)return null;
  const data=JSON.parse(raw);
  if(!data?.coins)throw Error('Invalid data');
- const f=localStorage.getItem(tradeFilterKey);
+ const f=window.portStore.getItem(tradeFilterKey);
  const filter=['crypto','stock'].includes(f)?f:'all';
  const assets=Object.fromEntries(Object.entries(getCoinsFromData(data)).filter(([,d])=>isCoinEntry(d)));
  const prices={...getCachedPrices(data)};
- try{for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem(quoteKey)||'{}')))if(v?.price>0)prices[k]=v.price}catch{}
+ try{for(const [k,v] of Object.entries(JSON.parse(window.portStore.getItem(quoteKey)||'{}')))if(v?.price>0)prices[k]=v.price}catch{}
  return {assets,filter,prices};
 }
 function displayTrades(info){
@@ -2912,7 +2974,7 @@ function displayTrades(info){
   status.textContent=(ar?'إجمالي المبلغ المستثمر · ':'Total invested · ')+label+' · '+rows.length+(totals.missingCount?(ar?' · أسعار ناقصة':' · Missing quotes'):'');
  }catch{
   portfolioInvestedAuto=null;portfolioCurrentValue=null;
-  status.className='status err';status.textContent=ar?'لم تُقرأ بيانات الصفقات. افتح الموقعين على النطاق نفسه وفي المتصفح نفسه.':'Open both sites on the same origin in the same browser.';
+  status.className='status err';status.textContent=ar?'لا توجد صفقات محفوظة في هذا الحساب حتى الآن.':'No saved trades in this account yet.';
  }
  refreshAllCardValues();updateAllTotals();
  return rows;
@@ -2938,7 +3000,7 @@ window.addEventListener('storage',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 
-function backToMain(){ window.location.reload(); }
+function backToMain(){ window.cmReload(); }
 
 (function init(){
   loadSettings();
@@ -3112,7 +3174,7 @@ async function processDecryption(){
 
     if(hasTable){
       try {
-        localStorage.setItem(TABLE_KEY, JSON.stringify(decryptedData.table));
+        window.portStore.setItem(TABLE_KEY, JSON.stringify(decryptedData.table));
         tableRows = decryptedData.table;
       } catch(e){}
     }
@@ -3134,27 +3196,12 @@ async function processDecryption(){
       } catch(e){}
     }
 
-    if(decryptedData.portfolioData){
-      try {
-        let pd = decryptedData.portfolioData;
-        if(typeof pd === 'string'){
-          localStorage.setItem(LS_KEY_DATA, pd);
-        } else {
-          localStorage.setItem(LS_KEY_DATA, JSON.stringify(pd));
-        }
-      } catch(e){}
-    }
-
-    if(decryptedData.coins || decryptedData.years){
-      try {
-        localStorage.setItem(LS_KEY_DATA, JSON.stringify(decryptedData));
-      } catch(e){}
-    }
-
+    if(decryptedData.portfolioData||decryptedData.coins||decryptedData.years)alert('هذه الصفحة تستورد الجدول والإعدادات فقط. استورد الصفقات من صفحة الصفقات ورأس المال من صفحته.');
+    if(!decryptedData.table&&!decryptedData.settings){setDecryptStatus('لا يوجد جدول أو إعدادات في الملف','error');return}
     setDecryptStatus('✅ ' + tr('decryptSuccess'), 'success');
 
     setTimeout(() => {
-      try { location.reload(); } catch(e){}
+      try { window.cmReload(); } catch(e){}
     }, 1500);
 
   } catch(error){
@@ -3166,7 +3213,7 @@ async function processDecryption(){
   }
 }
 
-document.addEventListener('DOMContentLoaded', function(){
+window.portStart=function(){
   try { applyDecryptModalTranslations(); } catch(e) {}
 
   const modal = document.getElementById('decryptModal');
@@ -3187,55 +3234,220 @@ document.addEventListener('DOMContentLoaded', function(){
       }
     });
   }
-});
+};
 
+window.portRender=()=>{tableRows=[];loadSettings();loadTable();setLang(currentLang);applyFontSize();applyHideSensitive();updateCurrencyFab();updateThemeIcon();renderTable();updateAllTotals()};
+window.portSource=(k,raw,source)=>{
+ if(k==='capital'){linkedTotals=raw?capitalTotals(JSON.parse(raw)):null;updatePyramidCard();return}
+ for(const key of Object.keys(source))delete source[key];
+ if(raw)Object.assign(source,JSON.parse(raw));refresh();
+};
 </script>
 
-<script type="module">
-const $=id=>document.getElementById('link'+id), form=$('Form'), submit=$('Submit');
-let label=['استخدم حسابك المفعّل. سيبقى حسابك متصلاً على هذا المتصفح حتى تسجّل الخروج.','Use your verified account. Stay signed in on this browser until you sign out.'];
-window.refreshLinkLabel=()=>$('State').textContent=label[currentLang==='ar'?0:1];
-function say(...v){label=v;refreshLinkLabel()}
-form.onsubmit=e=>e.preventDefault();
+<script type="module">const site='summary';
+
+let LANG=localStorage.getItem('cm_lang')||'ar';const el=id=>document.getElementById('cm'+id),tr=(a,b)=>LANG==='ar'?a:b;
+const local=s=>{let parts=s.split(' · ');return parts.length===2?tr(...parts):s};
+let current='';
+const msg=s=>el('Msg').textContent=local(s),status=s=>{current=s;el('Status').textContent=local(s)};
+function translate(){
+ document.documentElement.dir=tr('rtl','ltr');document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-cm]').forEach(n=>n.textContent=tr(...n.dataset.cm.split('|')));
+ status(current)
+}
+translate();
+el('Lang').onclick=()=>{LANG=tr('en','ar');localStorage.setItem('cm_lang',LANG);translate()};
+new MutationObserver(()=>{if(document.documentElement.lang!==LANG){LANG=document.documentElement.lang==='en'?'en':'ar';translate()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+el('Form').onsubmit=e=>e.preventDefault();
+el('Reload').onclick=()=>location.reload();
+const base='https://www.gstatic.com/firebasejs/13.5.1/';
 try{
- const [A,B,F]=await Promise.all(['app','auth','firestore'].map(k=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+k+'.js')));
- const app=A.initializeApp({apiKey:"AIzaSyC2zM7E-xi887s_fJ-POVTOrwx6OsSIuw0",authDomain:"capital-manager-f2a6b.firebaseapp.com",projectId:"capital-manager-f2a6b",storageBucket:"capital-manager-f2a6b.firebasestorage.app",messagingSenderId:"268970134742",appId:"1:268970134742:web:6dd11aa55bc0fc7563cd77"},'portfolioReader');
- const auth=B.initializeAuth(app,{persistence:B.browserLocalPersistence}),db=F.getFirestore(app);
- let stop,session=0;
- function clear(){linkedTotals=null;updatePyramidCard()}
- function resetLink(){session++;stop?.();stop=null;clear();form.reset()}
- $('Exit').onclick=async()=>{
-  $('Exit').disabled=true;resetLink();
-  try{await B.signOut(auth)}
-  catch{say('تعذر تسجيل الخروج. حاول مجددًا','Sign out failed. Try again')}
-  finally{$('Exit').disabled=false}
- };
- form.hidden=true;
- B.onAuthStateChanged(auth,user=>{
-   resetLink();
-   form.hidden=!!user;$('Exit').hidden=!user;submit.disabled=!!user;
-   if(!user){say('سيبقى حسابك متصلاً على هذا المتصفح حتى تسجّل الخروج.','Stay signed in on this browser until you sign out.');return}
-   if(!user.emailVerified){say('فعّل بريدك ثم سجّل الدخول مجددًا','Verify your email and sign in again');return}
-   const id=session;
-   say('جارٍ الاتصال…','Connecting…');
-   stop=F.onSnapshot(F.doc(db,'users',user.uid,'capital','main'),{includeMetadataChanges:true},snap=>{
-    if(session!==id)return;
-    clear();
-    if(snap.metadata.fromCache){say('بانتظار الاتصال بالخادم','Waiting for server');return}
-    if(!snap.exists()){say('لا توجد بيانات محفوظة لهذا الحساب بعد','No saved data yet');return}
-    try{
-      linkedTotals=capitalTotals(JSON.parse(snap.data().payload));updatePyramidCard();
-      say('✓ متصل · تحديث تلقائي','✓ Connected · Live updates')
-    }catch{clear();say('تعذرت قراءة بيانات الحساب','Unable to read account data')}
-   },err=>{if(id===session){clear();say('تعذّر الاتصال · '+err.code,'Connection failed · '+err.code)}});
- });
- form.onsubmit=async e=>{
-  e.preventDefault();if(submit.disabled)return;
-  submit.disabled=true;say('جارٍ الاتصال…','Connecting…');
-  try{await B.signInWithEmailAndPassword(auth,$('Mail').value.trim(),$('Pass').value)}
-  catch(err){$('Pass').value='';submit.disabled=false;say('تعذر تسجيل الدخول · '+err.code,'Sign-in failed · '+err.code)}
- };
- window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-}catch{say('تعذّر تحميل Firebase. تحقق من الإنترنت وأعد التحميل.','Firebase unavailable. Check connection and reload.')}
-</script></body>
-</html>
+const [A,B,F]=await Promise.all(['app','auth','firestore'].map(x=>import(base+'firebase-'+x+'.js')));
+const app=A.initializeApp({apiKey:"AIzaSyC2zM7E-xi887s_fJ-POVTOrwx6OsSIuw0",authDomain:"capital-manager-f2a6b.firebaseapp.com",projectId:"capital-manager-f2a6b",storageBucket:"capital-manager-f2a6b.firebasestorage.app",messagingSenderId:"268970134742",appId:"1:268970134742:web:6dd11aa55bc0fc7563cd77"},"portfolioReader");
+const auth=B.initializeAuth(app,{persistence:B.browserLocalPersistence}),db=F.getFirestore(app);
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+const email=()=>el('Mail').value.trim(), pw=()=>el('Pass').value;
+const act=fn=>async e=>{e.preventDefault();try{await fn()}catch(err){msg(err.code+' — تحقق من البريد وكلمة المرور وإعدادات Firebase')}};
+let deleting=false,removed=false,signup=false;
+function mode(){
+ el('Enter').dataset.cm=el('Title').dataset.cm=signup?'إنشاء حساب جديد|Create account':'تسجيل الدخول|Sign in';
+ el('Join').dataset.cm=signup?'لدي حساب بالفعل|Back to sign in':'إنشاء حساب جديد|Create an account';
+ el('Pass').autocomplete=signup?'new-password':'current-password';el('Forgot').hidden=signup;msg('');translate()
+}
+el('Join').onclick=()=>{signup=!signup;mode()};
+el('Form').onsubmit=act(async()=>{
+ if(!signup)return B.signInWithEmailAndPassword(auth,email(),pw());
+ const c=await B.createUserWithEmailAndPassword(auth,email(),pw());
+ await B.sendEmailVerification(c.user);msg('أرسلنا رابط التحقق. افتحه ثم اضغط تحديث · Verify email then reload')
+});
+const panel=el('Panel'), err=s=>el('Err').textContent=s;
+function danger(x){el('Menu').hidden=x;el('Danger').hidden=!x;el('Secret').value='';err('');if(x)el('Secret').focus()}
+el('Account').onclick=()=>{danger(false);panel.showModal()};
+el('Close').onclick=()=>panel.close();
+panel.onclose=()=>danger(false);
+panel.oncancel=e=>{if(deleting)e.preventDefault()};
+el('Cancel').onclick=()=>danger(false);
+el('Erase').onclick=()=>danger(true);
+el('Forgot').onclick=act(async()=>{await B.sendPasswordResetEmail(auth,email());msg('راجع بريدك · Check your email')});
+el('Verify').onclick=act(async()=>{await B.sendEmailVerification(auth.currentUser);msg('راجع بريدك ثم اضغط تحديث · Verify then reload')});
+el('Password').onclick=async()=>{try{await B.sendPasswordResetEmail(auth,auth.currentUser.email);alert(tr('راجع بريدك','Check your email'))}catch(e){alert(e.code)}};
+let uid,ref,rev=0,ready=false,dirty=false,busy=false,blocked=false,timer,waiting=null,last=null,stops=[],down=false;
+const cacheKeys=['muharraqi_quotes_v22','muharraqi_portfolio_history','muharraqi_notifications'];
+const localPrefs=['cryptoTrackerUniversal_v41_expanded_coins','sectionToggleStates','sectionColors','muharraqi_lang_v1','muharraqi_currency_v1','muharraqi_privacy_mode','cryptoTrackerUniversal_v41_theme','muharraqi_welcome_v22'];
+const keys={capital:[],trades:['cryptoTrackerUniversal_v41_data','cryptoTrackerUniversal_v41_cash','cryptoTrackerUniversal_v41_cash_history','cryptoTrackerUniversal_v41_sales_cash_history','cryptoTrackerUniversal_v41_estimate_prices','muharraqi_summary_filter_v1','muharraqi_profile_settings','muharraqi_pro_settings','muharraqi_price_alerts'],summary:['muharraqi_portfolio_table_v1','muharraqi_summary_settings_v1']};
+const names={capital:'إدارة رأس المال',trades:'الصفقات',summary:'ملخص المحفظة'};
+const own=keys[site],mem=Object.create(null),source=Object.create(null);
+const pending=()=>dirty||busy||!!window.cmPending?.();
+const syncText=()=>status(down?'تعذرت القراءة · Read failed':blocked?'تعارض، صدّر نسخة · Conflict, export':waiting?'تحديث متاح · Update ready':!navigator.onLine?'دون اتصال · Offline':pending()?'جارٍ الحفظ · Saving':'✓ متزامن · Synced');
+const path=k=>F.doc(db,'users',uid,k,'main');
+const pick=(o,ks)=>Object.fromEntries(ks.filter(k=>typeof o[k]==='string').map(k=>[k,o[k]]));
+const payload=()=>site==='capital'?window.capData():JSON.stringify(pick(mem,own));
+function changed(){if(!ready||deleting)return;dirty=true;syncText();clearTimeout(timer);timer=setTimeout(flush,350)}
+window.cmPush=()=>{changed();return true};
+window.portKeys=()=>Object.keys(mem);
+window.portStore={
+ getItem(k){return (site==='summary'&&keys.trades.includes(k)?source:mem)[k]??null},
+ setItem(k,v){if(site==='summary'&&keys.trades.includes(k))return;v=String(v);if(mem[k]===v)return;mem[k]=v;if(cacheKeys.includes(k))try{window.portSession.setItem(k,v)}catch{}if(localPrefs.includes(k))localStorage.setItem("prefs/"+uid+"/"+k,v);if(own.includes(k))changed()},
+ removeItem(k){if(k in mem){delete mem[k];if(cacheKeys.includes(k))window.portSession.removeItem(k);if(localPrefs.includes(k))localStorage.removeItem("prefs/"+uid+"/"+k);if(own.includes(k))changed()}}
+};
+function checkSize(data){if(new TextEncoder().encode(data).length>1030000)throw Error('حجم البيانات يتجاوز حد المستند')}
+async function flush(){
+ if(!dirty||busy||!ready||blocked||deleting)return;
+ const data=payload();
+ dirty=false;
+ if(data===last){syncText();return}
+ busy=true;syncText();
+ try{
+  checkSize(data);
+  await F.runTransaction(db,async tx=>{
+   const snap=await tx.get(ref);
+   if((snap.data()?.rev??0)!==rev)throw Error('conflict');
+   tx.set(ref,{rev:rev+1,payload:data})
+  });
+  rev++;el('Move').hidden=true;last=data;busy=false;
+  if(waiting?.rev<=rev)waiting=null;
+  syncText();if(dirty)flush();else receive()
+ }catch(ex){busy=false;dirty=true;blocked=ex.message==='conflict';if(blocked)syncText();else status(tr('لم يُحفظ ','Unsaved ')+(ex.code||ex.message))}
+}
+function apply(raw){
+ ready=false;
+ if(site==='capital')window.capRender(raw);
+ else{
+  const values=pick(JSON.parse(raw||'{}'),own);
+  for(const k of own)delete mem[k];Object.assign(mem,values);
+  window.portRender?.()
+ }
+ last=payload();ready=true
+}
+function editing(){return document.activeElement?.matches('input,textarea,select,[contenteditable]')||panel.open||!!document.querySelector('.popup-overlay.active,.modal.show,.profile-modal-overlay.active')}
+function receive(){
+ if(!waiting||!ready||deleting||blocked)return;
+ if(waiting.rev<=rev){waiting=null;return}
+ if(pending()||editing()){syncText();return}
+ const d=waiting;waiting=null;apply(d.payload);rev=d.rev;syncText()
+}
+document.addEventListener('focusout',()=>setTimeout(receive,100));setInterval(receive,1200);
+function watch(k){
+ stops.push(F.onSnapshot(path(k),{includeMetadataChanges:true},s=>{
+  if(!ready||deleting||s.metadata.hasPendingWrites||s.metadata.fromCache)return;
+  const d=s.data();
+  try{
+   if(k===site){
+    if(!d&&rev){ready=false;blocked=true;dirty=false;window.cmDiscard?.();document.documentElement.classList.add('locked');location.reload();return}
+    if(d&&d.rev>rev){waiting=d;receive()}
+   }else window.portSource(k,d?.payload??null,source);
+  }catch(e){console.error(e);down=true;syncText()}
+ },e=>{down=true;if(k!==site)window.portSource(k,null,source);syncText()}))
+}
+el('Retry').onclick=()=>{
+ panel.close();
+ if(blocked||down){if(!pending()||confirm('ستفقد التعديلات غير المحفوظة. هل صدّرت نسخة وتريد تحميل السحابة؟')){dirty=false;window.cmDiscard?.();location.reload()}return}
+ receive();flush();syncText()
+};
+window.addEventListener('online',()=>{flush();syncText()});window.addEventListener('offline',syncText);
+window.addEventListener('beforeunload',e=>{if(pending()||deleting){e.preventDefault();e.returnValue=''}});
+window.cmReload=async()=>{await flush();if(!pending())location.reload();else syncText()};
+window.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+el('Out').onclick=el('Exit').onclick=async()=>{await flush();if(pending())return alert(tr('أكمل المزامنة أولًا','Sync first'));await B.signOut(auth)};
+el('Move').onclick=async()=>{
+ if(rev||pending()||waiting||!ready)return err('يتطلب النقل مساحة سحابية فارغة ومزامنة مكتملة');
+ const data=site==='capital'?localStorage.getItem('cm_stable_data_v1'):JSON.stringify(Object.fromEntries(own.map(k=>[k,localStorage.getItem(k)]).filter(([k,v])=>v!==null)));
+ try{
+  const obj=JSON.parse(data);
+  if(!obj||(site==='capital'?!obj.years:site==='trades'?!JSON.parse(obj[own[0]]||'null')?.coins&&!obj[own[1]]:!Array.isArray(JSON.parse(obj[own[0]]||'null'))))return err('لم أجد بيانات قديمة هنا. افتح الموقع في المتصفح والنطاق الأصليين أو استخدم الاستيراد.');
+  checkSize(data);
+  if(!confirm('انقل فقط بياناتك الشخصية من هذا المتصفح إلى '+auth.currentUser.email+'؟ ستبقى النسخة المحلية القديمة.'))return;
+  busy=true;el('Move').disabled=true;
+  await F.runTransaction(db,async tx=>{if((await tx.get(ref)).exists())throw Error('توجد بيانات سحابية');tx.set(ref,{rev:1,payload:data})});
+  busy=false;location.reload()
+ }catch(ex){busy=false;el('Move').disabled=false;err(ex.code||ex.message)}
+};
+let scope='one';
+for(const [button,type] of [['Erase','all'],['Only','one']])el(button).onclick=()=>{
+ scope=type;danger(true);
+ el('Warning').textContent=type==='all'?tr('سيُحذف الحساب وبيانات المواقع الثلاثة نهائيًا. صدّر نسخك أولًا.','Permanently delete this account and all three cloud records. Export first.'):tr('حذف بيانات '+names[site]+' السحابية فقط؟ سيبقى حسابك وبيانات الموقعين الآخرين.','Delete only this site’s cloud data? Your account and other sites remain.')
+};
+el('Danger').onsubmit=async e=>{
+ e.preventDefault();if(deleting)return;
+ if(pending()||waiting||!navigator.onLine)return err(tr('أكمل المزامنة أولًا','Sync first'));
+ deleting=true;el('Confirm').disabled=el('Cancel').disabled=el('Close').disabled=true;
+ try{
+  const u=auth.currentUser;
+  await B.reauthenticateWithCredential(u,B.EmailAuthProvider.credential(u.email,el('Secret').value));
+  el('Secret').value='';await u.getIdToken(true);
+  const refs=(scope==='all'?Object.keys(keys):[site]).map(path);
+  await F.runTransaction(db,async tx=>{
+   const docs=await Promise.all(refs.map(r=>tx.get(r)));
+   for(const snap of docs){
+    if(snap.ref.path===ref.path&&(snap.data()?.rev??0)!==rev)throw Error('تغيّرت البيانات، أعد تحميل الصفحة');
+    if(snap.exists())tx.delete(snap.ref)
+   }
+  });
+  removed=true;ready=false;rev=0;deleting=false;
+  if(scope==='all'||site==='trades')for(const k of localPrefs)localStorage.removeItem('prefs/'+uid+'/'+k);
+  if(scope==='all'||site==='trades')for(const k of Object.keys(sessionStorage))if(k.startsWith('cm-session-'+uid+'-'))sessionStorage.removeItem(k);
+  if(scope==='all')await B.deleteUser(u);
+  location.reload()
+ }catch(ex){
+  el('Secret').value='';err(removed?'حُذفت بيانات السحابة وبقي الحساب. أعد محاولة الحذف.':tr('لم يتم الحذف. تحقق من كلمة المرور والقواعد. ','Deletion failed. ')+(ex.code||ex.message));
+  if(removed)panel.onclose=()=>location.reload()
+ }finally{deleting=false;el('Confirm').disabled=el('Cancel').disabled=el('Close').disabled=false}
+};
+B.onAuthStateChanged(auth,async u=>{
+ if(uid&&uid!==u?.uid){for(const k of Object.keys(sessionStorage))if(k.startsWith('cm-session-'+uid+'-'))sessionStorage.removeItem(k);ready=false;stops.forEach(fn=>fn());dirty=false;window.cmDiscard?.();panel.close();document.documentElement.classList.add('locked');location.reload();return}
+ if(!u){msg('');return}
+ if(uid)return;
+ uid=u.uid;
+ const prefix='cm-session-'+uid+'-';
+ window.portSession={getItem:k=>sessionStorage.getItem(prefix+k),setItem:(k,v)=>sessionStorage.setItem(prefix+k,v),removeItem:k=>sessionStorage.removeItem(prefix+k)};el('Pass').value='';el('Exit').hidden=el('Reload').hidden=false;el('Fields').hidden=true;
+ el('Avatar').textContent=u.email.slice(0,1).toUpperCase();el('User').textContent=u.email;
+ el('Title').dataset.cm=u.emailVerified?'حسابي|My account':'تأكيد البريد|Verify email';translate();
+ if(!u.emailVerified){el('Verify').hidden=false;msg('افتح رابط التحقق ثم اضغط تحديث · Verify email then reload');return}
+ msg('جارٍ تحميل الحساب · Loading');ref=path(site);
+ document.querySelectorAll('#cmStrip a').forEach(a=>a.addEventListener('click',async e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();
+  if(window.cmPending?.())window.saveNow();
+  await flush();
+  if(!pending())location.assign(a.href);
+  else alert(tr('انتظر اكتمال الحفظ أولًا','Wait for sync first'));
+ }));
+ try{
+  await u.getIdToken(true);
+  const snap=await F.getDocFromServer(ref);
+  if(auth.currentUser?.uid!==uid)return;
+  rev=snap.data()?.rev??0;
+  if(site!=='capital')Object.assign(mem,pick(JSON.parse(snap.data()?.payload||'{}'),own));
+  for(const k of cacheKeys){const v=window.portSession.getItem(k);if(v!==null)mem[k]=v}
+  for(const k of localPrefs){const v=localStorage.getItem('prefs/'+uid+'/'+k);if(v!==null)mem[k]=v}
+  const script=document.createElement('script');script.textContent=el('Program').textContent;document.body.append(script);
+  if(site==='capital')apply(snap.data()?.payload||null);
+  else{window.portStart();last=payload();ready=true}
+  document.documentElement.classList.remove('locked');el('Gate').hidden=true;
+  el('Move').hidden=!!rev;
+  syncText();watch(site);
+  if(site==='summary'){watch('capital');watch('trades')}
+ }catch(e){console.error(e);msg('تعذر فتح الحساب. تحقق من قواعد Firestore · '+(e.code||e.message))}
+});
+}catch(e){msg('تعذر الاتصال بـ Firebase · '+e.message);el('Reload').hidden=false}
+</script></body></html>
