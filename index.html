@@ -1275,6 +1275,13 @@ html.locked body>*:not(#cmGate),#cmGate[hidden],#cmGate [hidden],#cmPanel [hidde
 #cmForm button[type=submit]:hover{filter:brightness(1.08)}
 #cmForm #cmForgot{padding:0;font-size:13px}
 #cmJoin{display:block;margin:auto}
+#cmForm #cmGuest{display:block;width:100%;border:1px solid #639a99;background:#16323e;color:#bffcec;font-weight:600;margin-top:10px}
+#cmForm #cmGuest:hover{background:#214752}
+#cmForm #cmGuest[hidden]{display:none!important}
+#cmForm #trialInfo{display:block;text-align:center;color:#abc3d1;font-size:12px;margin:7px 0}
+#trialNote{text-align:center;background:#fff0c7;color:#573b0c;padding:6px;font:14px/1.6 system-ui}
+#trialExit{border:1px solid #d9b96a;border-radius:8px;color:#ffe7a7;background:transparent;font:14px system-ui;padding:6px 12px;cursor:pointer}
+@media print{#trialNote{display:block}}
 #cmMsg,#cmErr{color:#ffcc96;font-size:14px;overflow-wrap:anywhere}
 #cmForm #cmLang{float:inline-end;font:13px system-ui;border:1px solid #395060;padding:6px 10px}
 #cmPanel{margin:auto;color:#edf8f7;background:#102332;border:1px solid #365261;border-radius:22px;padding:24px;width:min(380px,92vw);line-height:1.7;box-shadow:0 18px 72px #0007}
@@ -1303,7 +1310,9 @@ html.locked body>*:not(#cmGate),#cmGate[hidden],#cmGate [hidden],#cmPanel [hidde
 <label><span data-cm="كلمة المرور|Password"></span><input id="cmPass" dir="ltr" type="password" placeholder="••••••••" autocomplete="current-password" required></label>
 <button type="button" id="cmForgot" data-cm="نسيت كلمة المرور؟|Forgot password?"></button>
 <button type="submit" id="cmEnter" data-cm="تسجيل الدخول|Sign in"></button>
-<button type="button" id="cmJoin" data-cm="إنشاء حساب جديد|Create an account"></button></div>
+<button type="button" id="cmJoin" data-cm="إنشاء حساب جديد|Create an account"></button>
+<button type="button" id="cmGuest" data-cm="جرّب كضيف|Try as guest"></button>
+<small id="trialInfo" data-cm="بدون تسجيل · بيانات تجريبية مؤقتة|No sign-up · Temporary sample data"></small></div>
 <p id="cmMsg" role="status">…</p>
 <button type="button" id="cmVerify" hidden data-cm="إعادة إرسال رابط التحقق|Resend verification"></button>
 <button type="button" id="cmReload" hidden data-cm="تحديث|Reload"></button>
@@ -3360,6 +3369,78 @@ el('Lang').onclick=()=>{LANG=tr('en','ar');localStorage.setItem('cm_lang',LANG);
 new MutationObserver(()=>{if(document.documentElement.lang!==LANG){LANG=document.documentElement.lang==='en'?'en':'ar';translate()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 el('Form').onsubmit=e=>e.preventDefault();
 el('Reload').onclick=()=>location.reload();
+const guestNS='muharraqi:trial:v1:', flag=guestNS+'active';
+function wipeTrial(){
+ for(const k of Object.keys(sessionStorage))if(k.startsWith(guestNS))sessionStorage.removeItem(k);
+}
+el('Guest').onclick=()=>{
+ try{
+  wipeTrial();sessionStorage.setItem(flag,'yes');el('Form').reset();location.reload()
+ }catch{msg(tr('اسمح بتخزين الجلسة لاستخدام التجربة','Allow session storage to try the demo'))}
+};
+function startTrial(){
+ let leaving=false;
+ const storage=prefix=>({
+  getItem:k=>sessionStorage.getItem(guestNS+prefix+':'+k),
+  setItem(k,v){
+   if(leaving||sessionStorage.getItem(flag)!=='yes')return;
+   try{sessionStorage.setItem(guestNS+prefix+':'+k,v)}catch(e){status('تعذّر حفظ التجربة · Trial storage full');throw e}
+  },
+  removeItem:k=>sessionStorage.removeItem(guestNS+prefix+':'+k)
+ });
+ const trades=storage('trades'),own=storage(site),capital=storage('capital');
+ const crossKeys=['cryptoTrackerUniversal_v41_data','muharraqi_summary_filter_v1','muharraqi_quotes_v22'];
+ const prefix=guestNS+site+':';
+ if(!sessionStorage.getItem(guestNS+'started')){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const months=Array.from({length:12},()=>({}));
+  months[m]={salary:1200,restaurants:45,coffeeShop:12,emergencyFund:150,investment:100,travelSaving:60};
+  capital.setItem('record',JSON.stringify({years:{[y]:months},yearList:[y],activeYear:y,activeMonth:m}));
+  const sample={assetType:'crypto',initialEntryPrice:'50000',initialSavedPrice:50000,initialAmountDollars:'250',initialSavedAmount:250,initialSales:[],initialTotalSoldQty:'0',initialPurchaseDate:'',initialPurchaseDateRaw:'',isEntrySaved:true,repurchases:[],entryLinkedCashIds:[]};
+  trades.setItem(crossKeys[0],JSON.stringify({coins:{BTCUSDT:sample},active:'BTCUSDT'}));
+  trades.setItem('cryptoTrackerUniversal_v41_cash','100');
+  sessionStorage.setItem(guestNS+'started','1')
+ }
+ window.portSession=storage('temp-'+site);
+ window.portKeys=()=>Object.keys(sessionStorage).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length));
+ window.portStore={...own,getItem:k=>site==='summary'&&crossKeys.includes(k)?trades.getItem(k):own.getItem(k)};
+ window.cmPush=data=>{capital.setItem('record',data);return true};
+ window.cmReload=()=>location.reload();
+ window.readLatest=async()=>window.setSources(capital.getItem('record'),null,{});
+ function finish(register){
+  if(!confirm(tr('ستنتهي التجربة وتُمسح تعديلاتها من هذا التبويب. هل تريد المتابعة؟','End this trial and clear its changes in this tab?')))return;
+  leaving=true;window.cmDiscard?.();wipeTrial();
+  if(register)sessionStorage.setItem(guestNS+'register','1');
+  location.reload()
+ }
+ el('Avatar').textContent='✦';el('Account').querySelector('[data-cm]').dataset.cm='ضيف|Guest';
+ el('Heading').dataset.cm='تجربة كضيف|Guest trial';
+ el('User').dataset.cm='بيانات تجريبية في هذا التبويب فقط. لن تنتقل إلى حسابك عند التسجيل.|Sample data stays in this tab and will not transfer to an account.';
+ el('Danger').remove();
+ el('Menu').replaceChildren();
+ const makeButton=(label,fn)=>{const button=document.createElement('button');button.type='button';button.dataset.cm=label;button.onclick=fn;el('Menu').append(button)};
+ makeButton('إنشاء حساب جديد|Create an account',()=>finish(true));
+ makeButton('إنهاء التجربة وتسجيل الدخول|End trial and sign in',()=>finish(false));
+ el('Account').onclick=()=>el('Panel').showModal();
+ el('Close').onclick=()=>el('Panel').close();
+ const note=document.createElement('div');note.id='trialNote';
+ note.dataset.cm='بيانات تجريبية مؤقتة · لا تُدخل معلوماتك الشخصية|Temporary sample data · Do not enter personal information';
+ const exit=document.createElement('button');exit.id='trialExit';exit.type='button';exit.dataset.cm='إنهاء التجربة|End trial';exit.onclick=()=>finish(false);
+ el('Strip').append(exit);el('Strip').after(note);
+ status('تجربة مؤقتة · Temporary trial');translate();
+ const program=document.createElement('script');own.setItem('cm_lang',LANG);
+ program.textContent=el('Program').textContent.replace(/\blocalStorage\./g,'portStore.');document.body.append(program);
+ if(site==='capital')window.capRender(capital.getItem('record'));
+ else window.portStart();
+ document.documentElement.classList.remove('locked');el('Gate').hidden=true;
+ if(site==='summary')window.backToMain();
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+}
+let trial=false;
+try{trial=sessionStorage.getItem(flag)==='yes'}catch{}
+if(trial){
+ try{startTrial()}catch(e){console.error(e);wipeTrial();el('Reload').hidden=false;msg(tr('تعذّر فتح التجربة، اضغط تحديث','Trial unavailable. Reload to return.'))}
+}else{
 const base='https://www.gstatic.com/firebasejs/13.5.1/';
 try{
 const [A,B,F]=await Promise.all(['app','auth','firestore'].map(x=>import(base+'firebase-'+x+'.js')));
@@ -3375,6 +3456,7 @@ function mode(){
  el('Pass').autocomplete=signup?'new-password':'current-password';el('Forgot').hidden=signup;msg('');translate()
 }
 el('Join').onclick=()=>{signup=!signup;mode()};
+ try{if(sessionStorage.getItem(guestNS+'register')){sessionStorage.removeItem(guestNS+'register');signup=true;mode()}}catch{}
 el('Form').onsubmit=act(async()=>{
  if(!signup)return B.signInWithEmailAndPassword(auth,email(),pw());
  const c=await B.createUserWithEmailAndPassword(auth,email(),pw());
@@ -3546,4 +3628,6 @@ B.onAuthStateChanged(auth,async u=>{
  }catch(e){console.error(e);msg('تعذر فتح الحساب. تحقق من قواعد Firestore · '+(e.code||e.message))}
 });
 }catch(e){msg('تعذر الاتصال بـ Firebase · '+e.message);el('Reload').hidden=false}
+
+}
 </script></body></html>
